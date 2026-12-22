@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "2.0",
+  "meta": {
+    "title": "blank_3d",
+    "createdAt": "2026-12-20T06:16:24Z",
+    "maxDim": 3
+  },
+  "axes": [
+    {
+      "id": "d1",
+      "name": "X (Col)",
+      "unit": "",
+      "coords": []
+    },
+    {
+      "id": "d2",
+      "name": "Y (Row)",
+      "unit": "",
+      "coords": []
+    },
+    {
+      "id": "d3",
+      "name": "Z (Sheet)",
+      "unit": "",
+      "coords": []
+    }
+  ],
+  "explicitExtents": {},
+  "minZCount": 3,
+  "styles": {},
+  "cells": [],
+  "charts": [],
+  "macros": []
+}

@@ -1,0 +1,5607 @@
+{
+  "schemaVersion": "1.0",
+  "meta": {
+    "title": "Turbine_6D_LUT",
+    "createdAt": "2026-12-19T18:00:00Z",
+    "maxDim": 6
+  },
+  "axes": [
+    {
+      "id": "d1",
+      "name": "轉速",
+      "unit": "RPM",
+      "coords": [
+        1000,
+        2200,
+        3600,
+        5000
+      ]
+    },
+    {
+      "id": "d2",
+      "name": "扭力",
+      "unit": "Nm",
+      "coords": [
+        20,
+        50,
+        90,
+        140
+      ]
+    },
+    {
+      "id": "d3",
+      "name": "冷卻水溫",
+      "unit": "°C",
+      "coords": [
+        20,
+        50,
+        80
+      ]
+    },
+    {
+      "id": "d4",
+      "name": "環境壓力",
+      "unit": "bar",
+      "coords": [
+        1.0,
+        2.0
+      ]
+    },
+    {
+      "id": "d5",
+      "name": "進氣溫度",
+      "unit": "°C",
+      "coords": [
+        15,
+        35
+      ]
+    },
+    {
+      "id": "d6",
+      "name": "葉片角度",
+      "unit": "°",
+      "coords": [
+        10,
+        25
+      ]
+    }
+  ],
+  "explicitExtents": {},
+  "minZCount": 3,
+  "cells": [
+    {
+      "pos": [
+        1,
+        1,
+        1
+      ],
+      "kind": "value",
+      "raw": 89.8,
+      "cachedValue": 89.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        1
+      ],
+      "kind": "value",
+      "raw": 87.9,
+      "cachedValue": 87.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        1
+      ],
+      "kind": "value",
+      "raw": 81.9,
+      "cachedValue": 81.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        1
+      ],
+      "kind": "value",
+      "raw": 74.7,
+      "cachedValue": 74.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        1
+      ],
+      "kind": "value",
+      "raw": 85.0,
+      "cachedValue": 85.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        1
+      ],
+      "kind": "value",
+      "raw": 83.1,
+      "cachedValue": 83.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        1
+      ],
+      "kind": "value",
+      "raw": 77.1,
+      "cachedValue": 77.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        1
+      ],
+      "kind": "value",
+      "raw": 69.9,
+      "cachedValue": 69.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        1
+      ],
+      "kind": "value",
+      "raw": 81.2,
+      "cachedValue": 81.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        1
+      ],
+      "kind": "value",
+      "raw": 79.3,
+      "cachedValue": 79.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        1
+      ],
+      "kind": "value",
+      "raw": 73.3,
+      "cachedValue": 73.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        1
+      ],
+      "kind": "value",
+      "raw": 66.1,
+      "cachedValue": 66.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        1
+      ],
+      "kind": "value",
+      "raw": 80.0,
+      "cachedValue": 80.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        1
+      ],
+      "kind": "value",
+      "raw": 78.0,
+      "cachedValue": 78.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        1
+      ],
+      "kind": "value",
+      "raw": 72.0,
+      "cachedValue": 72.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        1
+      ],
+      "kind": "value",
+      "raw": 64.9,
+      "cachedValue": 64.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 91.6,
+      "cachedValue": 91.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 89.7,
+      "cachedValue": 89.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 83.7,
+      "cachedValue": 83.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 76.5,
+      "cachedValue": 76.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 86.8,
+      "cachedValue": 86.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 84.9,
+      "cachedValue": 84.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 78.9,
+      "cachedValue": 78.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 71.7,
+      "cachedValue": 71.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 83.0,
+      "cachedValue": 83.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 81.1,
+      "cachedValue": 81.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 75.1,
+      "cachedValue": 75.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 67.9,
+      "cachedValue": 67.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        2
+      ],
+      "kind": "value",
+      "raw": 81.8,
+      "cachedValue": 81.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        2
+      ],
+      "kind": "value",
+      "raw": 79.8,
+      "cachedValue": 79.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        2
+      ],
+      "kind": "value",
+      "raw": 73.8,
+      "cachedValue": 73.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        2
+      ],
+      "kind": "value",
+      "raw": 66.7,
+      "cachedValue": 66.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        3
+      ],
+      "kind": "value",
+      "raw": 93.4,
+      "cachedValue": 93.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        3
+      ],
+      "kind": "value",
+      "raw": 91.5,
+      "cachedValue": 91.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        3
+      ],
+      "kind": "value",
+      "raw": 85.5,
+      "cachedValue": 85.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        3
+      ],
+      "kind": "value",
+      "raw": 78.3,
+      "cachedValue": 78.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        3
+      ],
+      "kind": "value",
+      "raw": 88.6,
+      "cachedValue": 88.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        3
+      ],
+      "kind": "value",
+      "raw": 86.7,
+      "cachedValue": 86.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        3
+      ],
+      "kind": "value",
+      "raw": 80.7,
+      "cachedValue": 80.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        3
+      ],
+      "kind": "value",
+      "raw": 73.5,
+      "cachedValue": 73.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        3
+      ],
+      "kind": "value",
+      "raw": 84.8,
+      "cachedValue": 84.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        3
+      ],
+      "kind": "value",
+      "raw": 82.9,
+      "cachedValue": 82.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        3
+      ],
+      "kind": "value",
+      "raw": 76.9,
+      "cachedValue": 76.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        3
+      ],
+      "kind": "value",
+      "raw": 69.7,
+      "cachedValue": 69.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        3
+      ],
+      "kind": "value",
+      "raw": 83.6,
+      "cachedValue": 83.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        3
+      ],
+      "kind": "value",
+      "raw": 81.6,
+      "cachedValue": 81.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        3
+      ],
+      "kind": "value",
+      "raw": 75.6,
+      "cachedValue": 75.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        3
+      ],
+      "kind": "value",
+      "raw": 68.5,
+      "cachedValue": 68.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 91.0,
+      "cachedValue": 91.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 89.1,
+      "cachedValue": 89.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 83.1,
+      "cachedValue": 83.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 75.9,
+      "cachedValue": 75.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 86.2,
+      "cachedValue": 86.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 84.3,
+      "cachedValue": 84.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 78.3,
+      "cachedValue": 78.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 71.1,
+      "cachedValue": 71.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 82.4,
+      "cachedValue": 82.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 80.5,
+      "cachedValue": 80.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 74.5,
+      "cachedValue": 74.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 67.3,
+      "cachedValue": 67.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 81.2,
+      "cachedValue": 81.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 79.2,
+      "cachedValue": 79.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 73.2,
+      "cachedValue": 73.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 66.1,
+      "cachedValue": 66.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 92.8,
+      "cachedValue": 92.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 90.9,
+      "cachedValue": 90.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 84.9,
+      "cachedValue": 84.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 77.7,
+      "cachedValue": 77.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 88.0,
+      "cachedValue": 88.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 86.1,
+      "cachedValue": 86.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 80.1,
+      "cachedValue": 80.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 72.9,
+      "cachedValue": 72.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 84.2,
+      "cachedValue": 84.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 82.3,
+      "cachedValue": 82.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 76.3,
+      "cachedValue": 76.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 69.1,
+      "cachedValue": 69.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 83.0,
+      "cachedValue": 83.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 81.0,
+      "cachedValue": 81.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 75.0,
+      "cachedValue": 75.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 67.9,
+      "cachedValue": 67.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 94.6,
+      "cachedValue": 94.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 92.7,
+      "cachedValue": 92.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 86.7,
+      "cachedValue": 86.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 79.5,
+      "cachedValue": 79.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 89.8,
+      "cachedValue": 89.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 87.9,
+      "cachedValue": 87.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 81.9,
+      "cachedValue": 81.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 74.7,
+      "cachedValue": 74.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 86.0,
+      "cachedValue": 86.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 84.1,
+      "cachedValue": 84.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 78.1,
+      "cachedValue": 78.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 70.9,
+      "cachedValue": 70.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 84.8,
+      "cachedValue": 84.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 82.8,
+      "cachedValue": 82.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 76.8,
+      "cachedValue": 76.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 69.7,
+      "cachedValue": 69.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 85.4,
+      "cachedValue": 85.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 83.4,
+      "cachedValue": 83.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 77.4,
+      "cachedValue": 77.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 70.3,
+      "cachedValue": 70.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 81.5,
+      "cachedValue": 81.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 79.5,
+      "cachedValue": 79.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 73.5,
+      "cachedValue": 73.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 66.3,
+      "cachedValue": 66.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 80.0,
+      "cachedValue": 80.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 78.0,
+      "cachedValue": 78.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 72.0,
+      "cachedValue": 72.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 64.9,
+      "cachedValue": 64.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 81.5,
+      "cachedValue": 81.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 79.6,
+      "cachedValue": 79.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 73.6,
+      "cachedValue": 73.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 66.4,
+      "cachedValue": 66.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 87.2,
+      "cachedValue": 87.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 85.2,
+      "cachedValue": 85.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 79.2,
+      "cachedValue": 79.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 72.1,
+      "cachedValue": 72.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 83.3,
+      "cachedValue": 83.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 81.3,
+      "cachedValue": 81.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 75.3,
+      "cachedValue": 75.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 68.1,
+      "cachedValue": 68.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 81.8,
+      "cachedValue": 81.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 79.8,
+      "cachedValue": 79.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 73.8,
+      "cachedValue": 73.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 66.7,
+      "cachedValue": 66.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 83.3,
+      "cachedValue": 83.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 81.4,
+      "cachedValue": 81.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 75.4,
+      "cachedValue": 75.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 68.2,
+      "cachedValue": 68.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 89.0,
+      "cachedValue": 89.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 87.0,
+      "cachedValue": 87.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 81.0,
+      "cachedValue": 81.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 73.9,
+      "cachedValue": 73.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 85.1,
+      "cachedValue": 85.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 83.1,
+      "cachedValue": 83.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 77.1,
+      "cachedValue": 77.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 69.9,
+      "cachedValue": 69.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 83.6,
+      "cachedValue": 83.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 81.6,
+      "cachedValue": 81.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 75.6,
+      "cachedValue": 75.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 68.5,
+      "cachedValue": 68.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 85.1,
+      "cachedValue": 85.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 83.2,
+      "cachedValue": 83.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 77.2,
+      "cachedValue": 77.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 70.0,
+      "cachedValue": 70.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 86.6,
+      "cachedValue": 86.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 84.6,
+      "cachedValue": 84.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 78.6,
+      "cachedValue": 78.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 71.5,
+      "cachedValue": 71.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 82.7,
+      "cachedValue": 82.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 80.7,
+      "cachedValue": 80.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 74.7,
+      "cachedValue": 74.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 67.5,
+      "cachedValue": 67.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 81.2,
+      "cachedValue": 81.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 79.2,
+      "cachedValue": 79.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 73.2,
+      "cachedValue": 73.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 66.1,
+      "cachedValue": 66.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 82.7,
+      "cachedValue": 82.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 80.8,
+      "cachedValue": 80.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 74.8,
+      "cachedValue": 74.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 67.6,
+      "cachedValue": 67.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 88.4,
+      "cachedValue": 88.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 86.4,
+      "cachedValue": 86.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 80.4,
+      "cachedValue": 80.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 73.3,
+      "cachedValue": 73.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 84.5,
+      "cachedValue": 84.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 82.5,
+      "cachedValue": 82.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 76.5,
+      "cachedValue": 76.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 69.3,
+      "cachedValue": 69.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 83.0,
+      "cachedValue": 83.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 81.0,
+      "cachedValue": 81.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 75.0,
+      "cachedValue": 75.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 67.9,
+      "cachedValue": 67.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 84.5,
+      "cachedValue": 84.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 82.6,
+      "cachedValue": 82.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 76.6,
+      "cachedValue": 76.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 69.4,
+      "cachedValue": 69.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 90.2,
+      "cachedValue": 90.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 88.2,
+      "cachedValue": 88.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 82.2,
+      "cachedValue": 82.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 75.1,
+      "cachedValue": 75.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 86.3,
+      "cachedValue": 86.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 84.3,
+      "cachedValue": 84.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 78.3,
+      "cachedValue": 78.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 71.1,
+      "cachedValue": 71.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 84.8,
+      "cachedValue": 84.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 82.8,
+      "cachedValue": 82.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 76.8,
+      "cachedValue": 76.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 69.7,
+      "cachedValue": 69.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 86.3,
+      "cachedValue": 86.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 84.4,
+      "cachedValue": 84.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 78.4,
+      "cachedValue": 78.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 71.2,
+      "cachedValue": 71.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 87.2,
+      "cachedValue": 87.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 80.8,
+      "cachedValue": 80.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 73.8,
+      "cachedValue": 73.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 69.4,
+      "cachedValue": 69.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 82.4,
+      "cachedValue": 82.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 76.1,
+      "cachedValue": 76.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 69.0,
+      "cachedValue": 69.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 64.6,
+      "cachedValue": 64.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 78.6,
+      "cachedValue": 78.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 72.3,
+      "cachedValue": 72.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 65.2,
+      "cachedValue": 65.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 60.8,
+      "cachedValue": 60.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 77.3,
+      "cachedValue": 77.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 71.0,
+      "cachedValue": 71.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 63.9,
+      "cachedValue": 63.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 59.5,
+      "cachedValue": 59.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 89.0,
+      "cachedValue": 89.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 82.6,
+      "cachedValue": 82.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 75.6,
+      "cachedValue": 75.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 71.2,
+      "cachedValue": 71.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 84.2,
+      "cachedValue": 84.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 77.9,
+      "cachedValue": 77.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 70.8,
+      "cachedValue": 70.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 66.4,
+      "cachedValue": 66.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 80.4,
+      "cachedValue": 80.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 74.1,
+      "cachedValue": 74.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 67.0,
+      "cachedValue": 67.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 62.6,
+      "cachedValue": 62.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 79.1,
+      "cachedValue": 79.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 72.8,
+      "cachedValue": 72.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 65.7,
+      "cachedValue": 65.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 61.3,
+      "cachedValue": 61.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 90.8,
+      "cachedValue": 90.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 84.4,
+      "cachedValue": 84.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 77.4,
+      "cachedValue": 77.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 73.0,
+      "cachedValue": 73.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 86.0,
+      "cachedValue": 86.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 79.7,
+      "cachedValue": 79.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 72.6,
+      "cachedValue": 72.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 68.2,
+      "cachedValue": 68.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 82.2,
+      "cachedValue": 82.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 75.9,
+      "cachedValue": 75.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 68.8,
+      "cachedValue": 68.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 64.4,
+      "cachedValue": 64.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 80.9,
+      "cachedValue": 80.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 74.6,
+      "cachedValue": 74.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 67.5,
+      "cachedValue": 67.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        3,
+        2
+      ],
+      "kind": "value",
+      "raw": 63.1,
+      "cachedValue": 63.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 88.4,
+      "cachedValue": 88.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 82.0,
+      "cachedValue": 82.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 75.0,
+      "cachedValue": 75.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 70.6,
+      "cachedValue": 70.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 83.6,
+      "cachedValue": 83.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 77.3,
+      "cachedValue": 77.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 70.2,
+      "cachedValue": 70.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 65.8,
+      "cachedValue": 65.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 79.8,
+      "cachedValue": 79.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 73.5,
+      "cachedValue": 73.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 66.4,
+      "cachedValue": 66.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 62.0,
+      "cachedValue": 62.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 78.5,
+      "cachedValue": 78.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 72.2,
+      "cachedValue": 72.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 65.1,
+      "cachedValue": 65.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        1,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 60.7,
+      "cachedValue": 60.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 90.2,
+      "cachedValue": 90.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 83.8,
+      "cachedValue": 83.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 76.8,
+      "cachedValue": 76.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 72.4,
+      "cachedValue": 72.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 85.4,
+      "cachedValue": 85.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 79.1,
+      "cachedValue": 79.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 72.0,
+      "cachedValue": 72.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 67.6,
+      "cachedValue": 67.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 81.6,
+      "cachedValue": 81.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 75.3,
+      "cachedValue": 75.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 68.2,
+      "cachedValue": 68.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 63.8,
+      "cachedValue": 63.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 80.3,
+      "cachedValue": 80.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 74.0,
+      "cachedValue": 74.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 66.9,
+      "cachedValue": 66.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        2,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 62.5,
+      "cachedValue": 62.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 92.0,
+      "cachedValue": 92.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 85.6,
+      "cachedValue": 85.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 78.6,
+      "cachedValue": 78.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 74.2,
+      "cachedValue": 74.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 87.2,
+      "cachedValue": 87.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 80.9,
+      "cachedValue": 80.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 73.8,
+      "cachedValue": 73.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 69.4,
+      "cachedValue": 69.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 83.4,
+      "cachedValue": 83.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 77.1,
+      "cachedValue": 77.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 70.0,
+      "cachedValue": 70.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 65.6,
+      "cachedValue": 65.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 82.1,
+      "cachedValue": 82.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 75.8,
+      "cachedValue": 75.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 68.7,
+      "cachedValue": 68.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        3,
+        2,
+        1,
+        2
+      ],
+      "kind": "value",
+      "raw": 64.3,
+      "cachedValue": 64.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 82.8,
+      "cachedValue": 82.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 76.4,
+      "cachedValue": 76.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 69.4,
+      "cachedValue": 69.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 64.9,
+      "cachedValue": 64.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 78.8,
+      "cachedValue": 78.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 72.5,
+      "cachedValue": 72.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 65.4,
+      "cachedValue": 65.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 61.0,
+      "cachedValue": 61.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 77.3,
+      "cachedValue": 77.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 71.0,
+      "cachedValue": 71.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 63.9,
+      "cachedValue": 63.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 59.5,
+      "cachedValue": 59.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 78.9,
+      "cachedValue": 78.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 72.5,
+      "cachedValue": 72.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 65.5,
+      "cachedValue": 65.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        1,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 61.1,
+      "cachedValue": 61.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 84.6,
+      "cachedValue": 84.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 78.2,
+      "cachedValue": 78.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 71.2,
+      "cachedValue": 71.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 66.7,
+      "cachedValue": 66.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 80.6,
+      "cachedValue": 80.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 74.3,
+      "cachedValue": 74.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 67.2,
+      "cachedValue": 67.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 62.8,
+      "cachedValue": 62.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 79.1,
+      "cachedValue": 79.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 72.8,
+      "cachedValue": 72.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 65.7,
+      "cachedValue": 65.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 61.3,
+      "cachedValue": 61.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 80.7,
+      "cachedValue": 80.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 74.3,
+      "cachedValue": 74.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 67.3,
+      "cachedValue": 67.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 62.9,
+      "cachedValue": 62.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 86.4,
+      "cachedValue": 86.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 80.0,
+      "cachedValue": 80.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 73.0,
+      "cachedValue": 73.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 68.5,
+      "cachedValue": 68.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 82.4,
+      "cachedValue": 82.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 76.1,
+      "cachedValue": 76.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 69.0,
+      "cachedValue": 69.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 64.6,
+      "cachedValue": 64.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 80.9,
+      "cachedValue": 80.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 74.6,
+      "cachedValue": 74.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 67.5,
+      "cachedValue": 67.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 63.1,
+      "cachedValue": 63.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 82.5,
+      "cachedValue": 82.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 76.1,
+      "cachedValue": 76.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 69.1,
+      "cachedValue": 69.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        3,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 64.7,
+      "cachedValue": 64.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 84.0,
+      "cachedValue": 84.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 77.6,
+      "cachedValue": 77.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 70.6,
+      "cachedValue": 70.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 66.1,
+      "cachedValue": 66.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 80.0,
+      "cachedValue": 80.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 73.7,
+      "cachedValue": 73.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 66.6,
+      "cachedValue": 66.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 62.2,
+      "cachedValue": 62.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 78.5,
+      "cachedValue": 78.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 72.2,
+      "cachedValue": 72.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 65.1,
+      "cachedValue": 65.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 60.7,
+      "cachedValue": 60.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 80.1,
+      "cachedValue": 80.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 73.7,
+      "cachedValue": 73.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 66.7,
+      "cachedValue": 66.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        1,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 62.3,
+      "cachedValue": 62.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 85.8,
+      "cachedValue": 85.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 79.4,
+      "cachedValue": 79.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 72.4,
+      "cachedValue": 72.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 67.9,
+      "cachedValue": 67.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 81.8,
+      "cachedValue": 81.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 75.5,
+      "cachedValue": 75.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 68.4,
+      "cachedValue": 68.4,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 64.0,
+      "cachedValue": 64.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 80.3,
+      "cachedValue": 80.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 74.0,
+      "cachedValue": 74.0,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 66.9,
+      "cachedValue": 66.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 62.5,
+      "cachedValue": 62.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 81.9,
+      "cachedValue": 81.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 75.5,
+      "cachedValue": 75.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 68.5,
+      "cachedValue": 68.5,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        2,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 64.1,
+      "cachedValue": 64.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        1,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 87.6,
+      "cachedValue": 87.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        1,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 81.2,
+      "cachedValue": 81.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        1,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 74.2,
+      "cachedValue": 74.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        1,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 69.7,
+      "cachedValue": 69.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        2,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 83.6,
+      "cachedValue": 83.6,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        2,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 77.3,
+      "cachedValue": 77.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        2,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 70.2,
+      "cachedValue": 70.2,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        2,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 65.8,
+      "cachedValue": 65.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        3,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 82.1,
+      "cachedValue": 82.1,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        3,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 75.8,
+      "cachedValue": 75.8,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        3,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 68.7,
+      "cachedValue": 68.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        3,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 64.3,
+      "cachedValue": 64.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        1,
+        4,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 83.7,
+      "cachedValue": 83.7,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        2,
+        4,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 77.3,
+      "cachedValue": 77.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        3,
+        4,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 70.3,
+      "cachedValue": 70.3,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        4,
+        4,
+        3,
+        2,
+        2,
+        2
+      ],
+      "kind": "value",
+      "raw": 65.9,
+      "cachedValue": 65.9,
+      "cachedType": "scalar",
+      "dirty": false
+    },
+    {
+      "pos": [
+        5,
+        1,
+        1
+      ],
+      "kind": "py_formula",
+      "raw": "np.nanmean(r('A1:D4'))",
+      "cachedValue": 77.76,
+      "cachedType": "scalar",
+      "refs": [
+        {
+          "scope": [
+            1
+          ],
+          "range": "A1:D4"
+        }
+      ],
+      "dirty": false,
+      "lastError": null
+    },
+    {
+      "pos": [
+        5,
+        2,
+        1
+      ],
+      "kind": "py_formula",
+      "raw": "np.nanmax(r('A1:D4'))",
+      "cachedValue": 89.8,
+      "cachedType": "scalar",
+      "refs": [
+        {
+          "scope": [
+            1
+          ],
+          "range": "A1:D4"
+        }
+      ],
+      "dirty": false,
+      "lastError": null
+    },
+    {
+      "pos": [
+        5,
+        3,
+        1
+      ],
+      "kind": "py_formula",
+      "raw": "np.round(np.nanmean(r('A1:D4'), axis=1, keepdims=True), 2)",
+      "cachedValue": "<array 4x1>",
+      "cachedType": "array",
+      "refs": [
+        {
+          "scope": [
+            1
+          ],
+          "range": "A1:D4"
+        }
+      ],
+      "dirty": true,
+      "lastError": null
+    }
+  ],
+  "charts": [
+    {
+      "id": "chart_eff_01",
+      "title": "渦輪效率分佈圖 (D4=1, Z=1)",
+      "contextDrawer": [
+        1,
+        1,
+        1
+      ],
+      "contextSheetZ": 1,
+      "code": "data = r('A1:D4')\nfig, ax = plt.subplots(figsize=(5.6, 3.6), dpi=150)\nim = ax.imshow(data, cmap='viridis', aspect='auto')\nfor i in range(data.shape[0]):\n    for j in range(data.shape[1]):\n        ax.text(j, i, f'{data[i, j]:.1f}', ha='center', va='center', color='white', fontsize=9, fontweight='bold')\nax.set_xticks(range(4), ['1000', '2200', '3600', '5000'])\nax.set_yticks(range(4), ['20', '50', '90', '140'])\nax.set_xlabel('轉速 (RPM)')\nax.set_ylabel('扭力 (Nm)')\nax.set_title('渦輪效率熱力圖 (%)')\nfig.colorbar(im, ax=ax, label='%')\nfig",
+      "refs": [
+        {
+          "scope": [
+            1
+          ],
+          "range": "A1:D4"
+        }
+      ],
+      "dirty": false,
+      "format": "png",
+      "panelState": {
+        "mode": "docked",
+        "dockArea": "right",
+        "x": 120,
+        "y": 90,
+        "w": 520,
+        "h": 380,
+        "pinned": true,
+        "minimized": false
+      }
+    }
+  ],
+  "macros": [
+    {
+      "id": "macro_normalize",
+      "name": "正規化選區 (0~100)",
+      "pinnedToToolbar": true,
+      "code": "sel = book.get_selection()\nref = sel.get('range') or 'A1:D4'\nmat = book.get_range(ref)\nmn, mx = np.nanmin(mat), np.nanmax(mat)\nif mx > mn:\n    norm = np.round((mat - mn) / (mx - mn) * 100.0, 2)\n    book.set_range(ref.split(':')[0], norm)\n    book.log(f'已正規化區間 {ref}，原範圍 [{mn:.2f}, {mx:.2f}]')\nelse:\n    book.log('範圍內無變化，略過正規化')"
+    },
+    {
+      "id": "macro_peak_report",
+      "name": "掃描抽屜效率峰值",
+      "pinnedToToolbar": false,
+      "code": "cube = book.get_drawer()\nidx = np.unravel_index(np.nanargmax(cube), cube.shape)\nval = cube[idx]\nbook.log(f'當前 3D 抽屜最高效率: {val:.2f}% 位於 Z={idx[0]+1}, Y={idx[1]+1}, X={idx[2]+1}')"
+    }
+  ]
+}

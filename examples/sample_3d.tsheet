@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "2.0",
+  "meta": {
+    "title": "Sample_3D",
+    "createdAt": "2026-12-20T06:16:24Z",
+    "maxDim": 3
+  },
+  "axes": [
+    {
+      "id": "d1",
+      "name": "X (Col)",
+      "unit": "",
+      "coords": []
+    },
+    {
+      "id": "d2",
+      "name": "Y (Row)",
+      "unit": "",
+      "coords": []
+    },
+    {
+      "id": "d3",
+      "name": "Z (Sheet)",
+      "unit": "",
+      "coords": []
+    }
+  ],
+  "explicitExtents": {},
+  "minZCount": 3,
+  "styles": {},
+  "cells": [
+    {
+      "pos": [
+        2,
+        1,
+        3
+      ],
+      "kind": "value",
+      "raw": 55.9,
+      "cachedValue": 55.9,
+      "cachedType": "scalar",
+      "spill": false,
+      "refs": [],
+      "dirty": false
+    }
+  ],
+  "charts": [],
+  "macros": []
+}

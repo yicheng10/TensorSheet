@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #f4f6f9;
+  color: #1e293b;
+  font-family: var(--ts-ui-font, Inter, "Segoe UI", "Microsoft JhengHei", sans-serif);
+}
+
+html.dark,
+html.dark body,
+html.dark #root {
+  background-color: #090d16;
+  color: #e2e8f0;
+}
+
+/* Crisp low-GPU panel surface (no expensive backdrop-filter blur, isolated GPU composite layer) */
+.paper-panel {
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  transform: translateZ(0);
+  contain: layout style;
+}
+
+.ts-webgl-host {
+  contain: strict;
+}
+
+/* Prevent accidental DOM hover repaints while actively orbiting 3D camera */
+body.ts-orbiting header *,
+body.ts-orbiting aside *,
+body.ts-orbiting footer * {
+  pointer-events: none !important;
+}
+
+html.dark .paper-panel {
+  background: rgba(12, 18, 32, 0.94);
+  border: 1px solid rgba(71, 85, 105, 0.65);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.55);
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(71, 85, 105, 0.78);
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.95);
+}
+
+input[type='range'].ts-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: #cbd5e1;
+  height: 5px;
+  border-radius: 9999px;
+  outline: none;
+}
+html.dark input[type='range'].ts-slider {
+  background: rgba(51, 65, 85, 0.8);
+}
+input[type='range'].ts-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #2563eb;
+  border: 2px solid #ffffff;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.45);
+}
+html.dark input[type='range'].ts-slider::-webkit-slider-thumb {
+  background: #22d3ee;
+  border: 2px solid #0f172a;
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.65);
+}
+
+input[type='range'].ts-slider-amber::-webkit-slider-thumb {
+  background: #d97706;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(217, 119, 6, 0.45);
+}
+html.dark input[type='range'].ts-slider-amber::-webkit-slider-thumb {
+  background: #f59e0b;
+  border: 2px solid #0f172a;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.65);
+}
+
+.dirty-triangle {
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 8px 8px 0;
+  border-color: transparent #f97316 transparent transparent;
+}

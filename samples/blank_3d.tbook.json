@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0",
+  "meta": {
+    "title": "Blank_3D_Workbook",
+    "createdAt": "2026-12-19T18:00:00Z",
+    "maxDim": 3
+  },
+  "axes": [
+    { "id": "d1", "name": "X (欄)", "unit": "", "coords": [] },
+    { "id": "d2", "name": "Y (列)", "unit": "", "coords": [] },
+    { "id": "d3", "name": "Z (分頁)", "unit": "", "coords": [] }
+  ],
+  "explicitExtents": {},
+  "minZCount": 3,
+  "cells": [],
+  "charts": [],
+  "macros": []
+}

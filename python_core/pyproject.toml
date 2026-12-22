@@ -1,0 +1,24 @@
+[project]
+name = "tensorsheet-core"
+version = "2.0.0"
+description = "TensorSheet framework-agnostic scientific Python core and stdio JSON-RPC daemon"
+requires-python = ">=3.11"
+license = { text = "GPL-3.0-or-later" }
+dependencies = [
+    "pydantic>=2.9.0",
+    "numpy",
+    "scipy",
+    "pandas",
+    "matplotlib",
+    "seaborn",
+    "pillow",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

@@ -1,0 +1,33 @@
+# Node / Frontend / TypeScript
+node_modules/
+dist/
+*.tsbuildinfo
+npm-debug.log*
+
+# Rust / Tauri
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+/uv.lock
+
+# OS / Editor / Logs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+
+# Local dev notes, specs & legacy standalone prototypes (excluded from GitHub)
+/archive/
+/ROADMAP.md
+/tensorsheet_spec.md
+/使用者回饋.md
+/合併分支結論文件.md
+/tensordrawer_6d.html
+/tensorsheet_3d_v2.html
