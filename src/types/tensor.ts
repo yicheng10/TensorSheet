@@ -49,7 +49,7 @@ export interface ArrayPreview {
 
 export interface CellData {
   pos: number[];
-  kind: 'value' | 'py_formula';
+  kind: 'value' | 'py_formula' | 'excel_formula';
   raw: number | string | boolean | null;
   cachedValue: number | string | boolean | null;
   cachedType?: 'scalar' | 'array' | 'dataframe' | 'error' | null;
@@ -209,9 +209,23 @@ export function formatRangeA1(x1: number, y1: number, x2: number, y2: number): s
   return `${indexToCol(minX)}${minY}:${indexToCol(maxX)}${maxY}`;
 }
 
+export function isFormulaKind(kind: CellData['kind'] | undefined): boolean {
+  return kind === 'py_formula' || kind === 'excel_formula';
+}
+
+export function isPyFormulaRaw(raw: string): boolean {
+  const s = raw.trim().toLowerCase();
+  return s === '=py' || s.startsWith('=py ') || s.startsWith('=py\t') || s.startsWith('=py\n');
+}
+
+export function isExcelFormulaRaw(raw: string): boolean {
+  const s = raw.trim();
+  return s.length >= 2 && s.startsWith('=') && !isPyFormulaRaw(s);
+}
+
 export function cellHasData(cell: CellData | undefined): boolean {
   if (!cell) return false;
-  if (cell.kind === 'py_formula') return true;
+  if (isFormulaKind(cell.kind)) return true;
   return cell.raw !== null && cell.raw !== undefined;
 }
 
@@ -236,6 +250,7 @@ export const REF_HIGHLIGHT_COLORS = [
 
 const R_CALL_RE = /\br\(\s*['"]([^'"]+)['"]([^)]*)\)/g;
 const A1_CELL_RE = /^\$?([A-Za-z]+)\$?(\d+)$/;
+const EXCEL_REF_RE = /(?<![A-Za-z0-9_])(\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?(?:#\d+)?)(?![A-Za-z0-9_(])/g;
 
 export function parseA1Range(
   ref: string,
@@ -277,36 +292,62 @@ export function parseA1Range(
 }
 
 export function parseRefsFromCode(code: string): ParsedHighlight[] {
-  if (!code || !code.includes('r(')) return [];
+  if (!code) return [];
   const results: ParsedHighlight[] = [];
-  R_CALL_RE.lastIndex = 0;
-  let match: RegExpExecArray | null;
   let colorIdx = 0;
-  while ((match = R_CALL_RE.exec(code)) !== null) {
-    const refStr = match[1];
-    const kwargs = match[2] || '';
-    const parsed = parseA1Range(refStr);
-    if (!parsed) continue;
-    let sheetZ = parsed.sheetZ;
-    const zKw = /\bz\s*=\s*(\d+)/.exec(kwargs);
-    if (zKw) sheetZ = parseInt(zKw[1], 10);
-    results.push({
-      rawText: refStr,
-      x1: parsed.x1,
-      y1: parsed.y1,
-      x2: parsed.x2,
-      y2: parsed.y2,
-      sheetZ,
-      color: REF_HIGHLIGHT_COLORS[colorIdx % REF_HIGHLIGHT_COLORS.length],
-    });
-    colorIdx++;
+
+  if (code.includes('r(')) {
+    R_CALL_RE.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = R_CALL_RE.exec(code)) !== null) {
+      const refStr = match[1];
+      const kwargs = match[2] || '';
+      const parsed = parseA1Range(refStr);
+      if (!parsed) continue;
+      let sheetZ = parsed.sheetZ;
+      const zKw = /\bz\s*=\s*(\d+)/.exec(kwargs);
+      if (zKw) sheetZ = parseInt(zKw[1], 10);
+      results.push({
+        rawText: refStr,
+        x1: parsed.x1,
+        y1: parsed.y1,
+        x2: parsed.x2,
+        y2: parsed.y2,
+        sheetZ,
+        color: REF_HIGHLIGHT_COLORS[colorIdx % REF_HIGHLIGHT_COLORS.length],
+      });
+      colorIdx++;
+    }
+    return results;
+  }
+
+  if (isExcelFormulaRaw(code)) {
+    // Strip quoted strings before scanning A1 refs
+    const stripped = code.slice(1).replace(/"(?:""|[^"])*"/g, '""');
+    EXCEL_REF_RE.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = EXCEL_REF_RE.exec(stripped)) !== null) {
+      const refStr = match[1];
+      const parsed = parseA1Range(refStr);
+      if (!parsed) continue;
+      results.push({
+        rawText: refStr,
+        x1: parsed.x1,
+        y1: parsed.y1,
+        x2: parsed.x2,
+        y2: parsed.y2,
+        sheetZ: parsed.sheetZ,
+        color: REF_HIGHLIGHT_COLORS[colorIdx % REF_HIGHLIGHT_COLORS.length],
+      });
+      colorIdx++;
+    }
   }
   return results;
 }
 
 export function formatCellDisplay(cell: CellData | undefined): string {
   if (!cellHasData(cell) || !cell) return '';
-  const val = cell.kind === 'py_formula' ? cell.cachedValue : (cell.cachedValue ?? cell.raw);
+  const val = isFormulaKind(cell.kind) ? cell.cachedValue : (cell.cachedValue ?? cell.raw);
   if (val === null || val === undefined) return '';
   if (typeof val === 'number') {
     if (Number.isInteger(val)) return String(val);
@@ -323,7 +364,7 @@ export function getSheetCustomLabel(axes: AxisDef[], z: number): string {
   return String(coord).trim();
 }
 
-export function getSheetTabLabel(axes: AxisDef[], z: number): string {
+export function getSheetTabLabel(axes: AxisDef[], z: number, friendlyDefault?: string): string {
   const zAxis = axes[2];
   const coord = zAxis?.coords?.[z - 1];
   if (coord !== undefined && coord !== null && String(coord).trim() !== '') {
@@ -332,10 +373,13 @@ export function getSheetTabLabel(axes: AxisDef[], z: number): string {
     }
     return String(coord).trim();
   }
-  return `Z=${z}`;
+  return friendlyDefault ?? `Z=${z}`;
 }
 
-export function getSheetHeaderLabel(axes: AxisDef[], z: number): string {
+export function getSheetHeaderLabel(axes: AxisDef[], z: number, friendlyDefault?: string): string {
+  if (friendlyDefault) {
+    return getSheetCustomLabel(axes, z) !== '' ? getSheetTabLabel(axes, z) : friendlyDefault;
+  }
   if (getSheetCustomLabel(axes, z) !== '') {
     return `${getSheetTabLabel(axes, z)} (Z=${z})`;
   }

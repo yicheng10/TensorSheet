@@ -20,6 +20,7 @@ interface InspectorModalState {
 }
 
 export type ThemeMode = 'cad' | 'paper';
+export type WorkspaceMode = 'standard' | 'pro';
 export type SettingsTab = 'general' | 'graphics' | 'visual';
 export type GraphicsQuality = 'low' | 'medium' | 'high';
 
@@ -167,18 +168,37 @@ function applyThemeClass(theme: ThemeMode) {
   }
 }
 
-function loadInitialTheme(): ThemeMode {
+function loadInitialWorkspaceMode(): WorkspaceMode {
   try {
-    const saved = window.localStorage.getItem('tensorsheet.theme');
-    if (saved === 'cad' || saved === 'paper') {
-      applyThemeClass(saved);
-      return saved;
+    const saved = window.localStorage.getItem('tensorsheet.mode');
+    if (saved === 'standard' || saved === 'pro') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'standard'; // Default Standard 2D spreadsheet view for general users
+}
+
+function loadInitialThemeByMode(): Record<WorkspaceMode, ThemeMode> {
+  const defaults: Record<WorkspaceMode, ThemeMode> = {
+    standard: 'paper',
+    pro: 'cad',
+  };
+  try {
+    const raw = window.localStorage.getItem('tensorsheet.themeByMode');
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<Record<WorkspaceMode, ThemeMode>>;
+      if (parsed.standard === 'cad' || parsed.standard === 'paper') defaults.standard = parsed.standard;
+      if (parsed.pro === 'cad' || parsed.pro === 'paper') defaults.pro = parsed.pro;
+      return defaults;
+    }
+    const legacy = window.localStorage.getItem('tensorsheet.theme');
+    if (legacy === 'cad' || legacy === 'paper') {
+      defaults.pro = legacy;
     }
   } catch {
     // ignore storage errors
   }
-  applyThemeClass('cad'); // Default Dark CAD per user decision
-  return 'cad';
+  return defaults;
 }
 
 function loadInitialShowColorbar(): boolean {
@@ -193,6 +213,8 @@ function loadInitialShowColorbar(): boolean {
 }
 
 interface WorkspaceStore {
+  workspaceMode: WorkspaceMode;
+  themeByMode: Record<WorkspaceMode, ThemeMode>;
   locale: Locale;
   languagePacks: LanguagePack[];
   uiFont: string;
@@ -221,6 +243,11 @@ interface WorkspaceStore {
   dockRightCollapsed: boolean;
   inspectorModal: InspectorModalState | null;
   toastMessage: string | null;
+  // Pro Mode Visual Query highlights
+  searchHighlightKeys: Set<string>;
+  searchHighlightScopes: Set<string>;
+  searchHighlightEnabled: boolean;
+  setWorkspaceMode: (mode: WorkspaceMode) => void;
   setLocale: (loc: Locale) => void;
   installLanguagePack: (pack: LanguagePack) => void;
   removeLanguagePack: (id: string) => void;
@@ -248,20 +275,29 @@ interface WorkspaceStore {
   setActiveDockTab: (chartId: string | null) => void;
   setDockRightCollapsed: (v: boolean) => void;
   setInspectorModal: (m: InspectorModalState | null) => void;
+  setSearchHighlights: (cellKeys: Set<string>, scopes: Set<string>) => void;
+  clearSearchHighlights: () => void;
+  setSearchHighlightEnabled: (v: boolean) => void;
   showToast: (msg: string) => void;
   clearToast: () => void;
 }
 
 let toastTimer: number | null = null;
 const initialLanguagePacks = loadInitialLanguagePacks();
+const initialWorkspaceMode = loadInitialWorkspaceMode();
+const initialThemeByMode = loadInitialThemeByMode();
+const initialTheme = initialThemeByMode[initialWorkspaceMode];
+applyThemeClass(initialTheme);
 
 export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
+  workspaceMode: initialWorkspaceMode,
+  themeByMode: initialThemeByMode,
   locale: loadInitialLocale(initialLanguagePacks),
   languagePacks: initialLanguagePacks,
   uiFont: loadInitialUiFont(),
   gridFont: loadInitialGridFont(),
   customFonts: loadInitialCustomFonts(),
-  theme: loadInitialTheme(),
+  theme: initialTheme,
   graphicsQuality: loadInitialGraphicsQuality(),
   settingsOpen: false,
   settingsTab: 'general',
@@ -284,6 +320,25 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
   dockRightCollapsed: false,
   inspectorModal: null,
   toastMessage: null,
+  searchHighlightKeys: new Set<string>(),
+  searchHighlightScopes: new Set<string>(),
+  searchHighlightEnabled: true,
+
+  setWorkspaceMode: (workspaceMode) => {
+    const nextTheme = get().themeByMode[workspaceMode];
+    try {
+      window.localStorage.setItem('tensorsheet.mode', workspaceMode);
+    } catch {
+      // ignore
+    }
+    applyThemeClass(nextTheme);
+    set((s) => ({
+      workspaceMode,
+      theme: nextTheme,
+      macroPanelOpen: workspaceMode === 'standard' ? false : s.macroPanelOpen,
+      settingsTab: workspaceMode === 'standard' ? 'general' : s.settingsTab,
+    }));
+  },
 
   setLocale: (locale) => {
     try {
@@ -362,13 +417,16 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
   },
 
   setTheme: (theme) => {
+    const mode = get().workspaceMode;
+    const nextByMode = { ...get().themeByMode, [mode]: theme };
     try {
       window.localStorage.setItem('tensorsheet.theme', theme);
+      window.localStorage.setItem('tensorsheet.themeByMode', JSON.stringify(nextByMode));
     } catch {
       // ignore
     }
     applyThemeClass(theme);
-    set({ theme });
+    set({ theme, themeByMode: nextByMode });
   },
 
   setGraphicsQuality: (graphicsQuality) => {
@@ -453,6 +511,14 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
   setActiveDockTab: (activeDockTab) => set({ activeDockTab }),
   setDockRightCollapsed: (dockRightCollapsed) => set({ dockRightCollapsed }),
   setInspectorModal: (inspectorModal) => set({ inspectorModal }),
+
+  setSearchHighlights: (searchHighlightKeys, searchHighlightScopes) =>
+    set({ searchHighlightKeys, searchHighlightScopes }),
+
+  clearSearchHighlights: () =>
+    set({ searchHighlightKeys: new Set<string>(), searchHighlightScopes: new Set<string>() }),
+
+  setSearchHighlightEnabled: (searchHighlightEnabled) => set({ searchHighlightEnabled }),
 
   showToast: (msg) => {
     if (toastTimer !== null) window.clearTimeout(toastTimer);

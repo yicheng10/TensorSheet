@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronLeft, Download, FilePlus2, Settings, Upload } from 'lucide-react';
+import { ChevronDown, ChevronLeft, Download, FilePlus2, Search, Settings, Upload } from 'lucide-react';
 import { useT } from '../../i18n/translations';
 import { useWorkbookStore } from '../../store/useWorkbookStore';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { cellHasData } from '../../types/tensor';
 import { computeTrilinearProbe } from '../scene3d/OptInOverlays';
+import { VisualQueryPanel } from './VisualQueryPanel';
 
 export function LeftSidebar() {
   const t = useT();
-  const [activeTab, setActiveTab] = useState<'data' | 'visual'>('data');
+  const [activeTab, setActiveTab] = useState<'data' | 'visual' | 'query'>('data');
   const [cooText, setCooText] = useState('');
   const [advancedOpen, setAdvancedOpen] = useState(false);
 
@@ -16,6 +17,7 @@ export function LeftSidebar() {
   const toggleLeftCollapsed = useWorkspaceStore((s) => s.toggleLeftCollapsed);
   const openSettings = useWorkspaceStore((s) => s.openSettings);
   const showToast = useWorkspaceStore((s) => s.showToast);
+  const searchHighlightKeys = useWorkspaceStore((s) => s.searchHighlightKeys);
 
   const cellsMap = useWorkbookStore((s) => s.cellsMap);
   const axes = useWorkbookStore((s) => s.axes);
@@ -101,11 +103,11 @@ export function LeftSidebar() {
       </button>
 
       <div className={`${hideForFullscreen2D ? 'pointer-events-none' : 'pointer-events-auto'} flex-1 flex flex-col rounded-2xl paper-panel overflow-hidden text-xs`}>
-        <div className="grid grid-cols-2 border-b border-slate-200 dark:border-slate-700/70 bg-slate-50 dark:bg-slate-900/70 p-1 gap-1">
+        <div className="grid grid-cols-3 border-b border-slate-200 dark:border-slate-700/70 bg-slate-50 dark:bg-slate-900/70 p-1 gap-1">
           <button
             type="button"
             onClick={() => setActiveTab('data')}
-            className={`py-1.5 rounded-lg transition ${
+            className={`py-1.5 rounded-lg transition truncate px-1 ${
               activeTab === 'data'
                 ? 'bg-white dark:bg-cyan-500/20 text-blue-700 dark:text-cyan-300 font-semibold shadow-sm border border-slate-200 dark:border-cyan-500/40'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium'
@@ -115,8 +117,25 @@ export function LeftSidebar() {
           </button>
           <button
             type="button"
+            onClick={() => setActiveTab('query')}
+            className={`py-1.5 rounded-lg transition flex items-center justify-center gap-1 px-1 ${
+              activeTab === 'query'
+                ? 'bg-white dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 font-semibold shadow-sm border border-slate-200 dark:border-amber-500/40'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium'
+            }`}
+          >
+            <Search className="w-3 h-3 shrink-0" />
+            <span className="truncate">{t.tabQuery}</span>
+            {searchHighlightKeys.size > 0 && (
+              <span className="px-1 rounded-full bg-amber-500 text-white text-[9px] font-mono leading-tight">
+                {searchHighlightKeys.size}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveTab('visual')}
-            className={`py-1.5 rounded-lg transition ${
+            className={`py-1.5 rounded-lg transition truncate px-1 ${
               activeTab === 'visual'
                 ? 'bg-white dark:bg-cyan-500/20 text-blue-700 dark:text-cyan-300 font-semibold shadow-sm border border-slate-200 dark:border-cyan-500/40'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 font-medium'
@@ -126,7 +145,9 @@ export function LeftSidebar() {
           </button>
         </div>
 
-        {activeTab === 'data' ? (
+        {activeTab === 'query' ? (
+          <VisualQueryPanel />
+        ) : activeTab === 'data' ? (
           <div className="flex-1 overflow-y-auto p-3.5 space-y-4">
             <section className="space-y-2 pb-3 border-b border-slate-200 dark:border-slate-700/60">
               <div className="flex items-center justify-between">

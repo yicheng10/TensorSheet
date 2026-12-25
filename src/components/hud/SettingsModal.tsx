@@ -16,6 +16,7 @@ export function SettingsModal() {
   const langFileRef = useRef<HTMLInputElement>(null);
   const [customFontDraft, setCustomFontDraft] = useState('');
 
+  const workspaceMode = useWorkspaceStore((s) => s.workspaceMode);
   const settingsOpen = useWorkspaceStore((s) => s.settingsOpen);
   const settingsTab = useWorkspaceStore((s) => s.settingsTab);
   const setSettingsTab = useWorkspaceStore((s) => s.setSettingsTab);
@@ -54,6 +55,9 @@ export function SettingsModal() {
   const resetFilterRange = useWorkbookStore((s) => s.resetFilterRange);
 
   if (!settingsOpen) return null;
+
+  const isStandard = workspaceMode === 'standard';
+  const effectiveTab: SettingsTab = isStandard ? 'general' : settingsTab;
 
   const span = Math.max(1e-6, dataRange.max - dataRange.min);
   const highThresh = Math.round((dataRange.min + span * 0.75) * 2) / 2;
@@ -115,11 +119,12 @@ export function SettingsModal() {
     setCustomFontDraft('');
   };
 
-  const tabs: Array<{ id: SettingsTab; label: string; icon: typeof Settings }> = [
+  const allTabs: Array<{ id: SettingsTab; label: string; icon: typeof Settings }> = [
     { id: 'general', label: t.settingsGeneral, icon: SlidersHorizontal },
     { id: 'graphics', label: t.settingsGraphics, icon: Gauge },
     { id: 'visual', label: t.settingsVisual, icon: Palette },
   ];
+  const tabs = isStandard ? [allTabs[0]] : allTabs;
 
   return (
     <div
@@ -136,7 +141,7 @@ export function SettingsModal() {
             <Settings className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
             <h2 className="font-semibold text-sm text-slate-900 dark:text-slate-100">{t.settings}</h2>
             <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-cyan-500/15 text-slate-600 dark:text-cyan-300 border border-slate-300/70 dark:border-cyan-500/30">
-              TensorSheet
+              {isStandard ? t.modeStandard : t.modePro}
             </span>
           </div>
           <button
@@ -151,38 +156,42 @@ export function SettingsModal() {
 
         {/* Body: Sidebar tabs + Content */}
         <div className="flex flex-1 min-h-[340px] overflow-hidden flex-col sm:flex-row">
-          <nav className="sm:w-48 shrink-0 border-b sm:border-b-0 sm:border-r border-slate-200 dark:border-slate-700/70 bg-slate-50/70 dark:bg-slate-900/50 p-2 flex sm:flex-col gap-1 overflow-x-auto">
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-              const active = settingsTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setSettingsTab(tab.id)}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition text-left ${
-                    active
-                      ? 'bg-blue-600 text-white dark:bg-cyan-500/20 dark:text-cyan-300 dark:border dark:border-cyan-500/40'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-slate-100 border border-transparent'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </nav>
+          {!isStandard && (
+            <nav className="sm:w-48 shrink-0 border-b sm:border-b-0 sm:border-r border-slate-200 dark:border-slate-700/70 bg-slate-50/70 dark:bg-slate-900/50 p-2 flex sm:flex-col gap-1 overflow-x-auto">
+              {tabs.map((tab) => {
+                const Icon = tab.icon;
+                const active = effectiveTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setSettingsTab(tab.id)}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition text-left ${
+                      active
+                        ? 'bg-blue-600 text-white dark:bg-cyan-500/20 dark:text-cyan-300 dark:border dark:border-cyan-500/40'
+                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-slate-100 border border-transparent'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          )}
 
           <div className="flex-1 overflow-y-auto p-5 space-y-5 text-xs bg-white dark:bg-[#0c1220]">
-            {settingsTab === 'general' && (
+            {effectiveTab === 'general' && (
               <>
                 <section className="space-y-2.5">
-                  <h3 className="font-semibold text-slate-800 dark:text-slate-200">{t.themeTitle}</h3>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="font-semibold text-slate-800 dark:text-slate-200">{t.themeTitle}</h3>
+                  </div>
                   <div className="grid grid-cols-2 gap-2.5">
                     {(
                       [
-                        { id: 'cad' as ThemeMode, label: t.themeCad, icon: Moon, desc: '#090d16' },
                         { id: 'paper' as ThemeMode, label: t.themePaper, icon: Sun, desc: '#f4f6f9' },
+                        { id: 'cad' as ThemeMode, label: t.themeCad, icon: Moon, desc: '#090d16' },
                       ] as const
                     ).map((item) => {
                       const Icon = item.icon;
@@ -212,6 +221,7 @@ export function SettingsModal() {
                       );
                     })}
                   </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">{t.themePerModeHint}</p>
                 </section>
 
                 <section className="space-y-2.5 pt-4 border-t border-slate-200 dark:border-slate-700/60">
@@ -388,7 +398,7 @@ export function SettingsModal() {
               </>
             )}
 
-            {settingsTab === 'graphics' && (
+            {effectiveTab === 'graphics' && (
               <section className="space-y-3">
                 <h3 className="font-semibold text-slate-800 dark:text-slate-200">{t.gfxTitle}</h3>
                 <div className="space-y-2">
@@ -446,7 +456,7 @@ export function SettingsModal() {
               </section>
             )}
 
-            {settingsTab === 'visual' && (
+            {effectiveTab === 'visual' && (
               <>
                 <section className="space-y-2.5 pb-4 border-b border-slate-200 dark:border-slate-700/60">
                   <div className="flex items-center justify-between">

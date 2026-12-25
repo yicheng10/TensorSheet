@@ -296,13 +296,136 @@ function isInsideQuotes(text: string): boolean {
   return inSingle || inDouble;
 }
 
-function rankSuggestions(query: string): FormulaSuggestion[] {
+export const EXCEL_FORMULA_SUGGESTIONS: FormulaSuggestion[] = [
+  {
+    id: 'xl_sum',
+    label: '=SUM(範圍)',
+    insert: 'SUM()',
+    cursorBack: 1,
+    category: 'agg',
+    keywords: ['sum', 'total', 'add', '總和', '加總'],
+    descEn: 'Add up numbers in a range (e.g. =SUM(B2:B10))',
+    descZh: '計算範圍內數字總和（例：=SUM(B2:B10)）',
+  },
+  {
+    id: 'xl_average',
+    label: '=AVERAGE(範圍)',
+    insert: 'AVERAGE()',
+    cursorBack: 1,
+    category: 'agg',
+    keywords: ['average', 'avg', 'mean', '平均'],
+    descEn: 'Calculate average of numbers',
+    descZh: '計算範圍內數字平均值',
+  },
+  {
+    id: 'xl_if',
+    label: '=IF(條件, 真值, 假值)',
+    insert: 'IF(, "", "")',
+    cursorBack: 9,
+    category: 'math',
+    keywords: ['if', 'cond', '條件', '判斷'],
+    descEn: 'Return value based on condition (e.g. =IF(B2>=60, "及格", "不及格"))',
+    descZh: '依條件回傳不同結果（例：=IF(B2>=60, "及格", "不及格")）',
+  },
+  {
+    id: 'xl_count',
+    label: '=COUNT(範圍)',
+    insert: 'COUNT()',
+    cursorBack: 1,
+    category: 'agg',
+    keywords: ['count', '計數', '人數'],
+    descEn: 'Count cells containing numbers',
+    descZh: '計算包含數字的儲存格個數',
+  },
+  {
+    id: 'xl_counta',
+    label: '=COUNTA(範圍)',
+    insert: 'COUNTA()',
+    cursorBack: 1,
+    category: 'agg',
+    keywords: ['counta', 'nonempty', '非空白'],
+    descEn: 'Count non-empty cells (names, items, numbers)',
+    descZh: '計算所有非空白格數（含姓名、項目）',
+  },
+  {
+    id: 'xl_max',
+    label: '=MAX(範圍)',
+    insert: 'MAX()',
+    cursorBack: 1,
+    category: 'agg',
+    keywords: ['max', '最大', '最高'],
+    descEn: 'Find the highest value',
+    descZh: '找出範圍內最大值',
+  },
+  {
+    id: 'xl_min',
+    label: '=MIN(範圍)',
+    insert: 'MIN()',
+    cursorBack: 1,
+    category: 'agg',
+    keywords: ['min', '最小', '最低'],
+    descEn: 'Find the lowest value',
+    descZh: '找出範圍內最小值',
+  },
+  {
+    id: 'xl_round',
+    label: '=ROUND(數值, 位數)',
+    insert: 'ROUND(, 1)',
+    cursorBack: 4,
+    category: 'math',
+    keywords: ['round', '四捨五入'],
+    descEn: 'Round a number to specified decimal places',
+    descZh: '四捨五入至指定小數位數',
+  },
+  {
+    id: 'xl_sumif',
+    label: '=SUMIF(條件範圍, "條件", 加總範圍)',
+    insert: 'SUMIF(, "", )',
+    cursorBack: 7,
+    category: 'agg',
+    keywords: ['sumif', '分類加總', '條件加總'],
+    descEn: 'Sum values that match a category or condition',
+    descZh: '依分類或條件加總（例：=SUMIF(A2:A10, "文具", B2:B10)）',
+  },
+  {
+    id: 'xl_countif',
+    label: '=COUNTIF(範圍, "條件")',
+    insert: 'COUNTIF(, ">=60")',
+    cursorBack: 9,
+    category: 'agg',
+    keywords: ['countif', '條件計數', '及格人數'],
+    descEn: 'Count cells matching a condition (e.g. ">=60")',
+    descZh: '計算符合條件的個數（例：=COUNTIF(B2:B30, ">=60")）',
+  },
+  {
+    id: 'xl_median',
+    label: '=MEDIAN(範圍)',
+    insert: 'MEDIAN()',
+    cursorBack: 1,
+    category: 'stats',
+    keywords: ['median', '中位數'],
+    descEn: 'Find the middle value (median)',
+    descZh: '計算中位數',
+  },
+  {
+    id: 'xl_iferror',
+    label: '=IFERROR(公式, 替代值)',
+    insert: 'IFERROR(, 0)',
+    cursorBack: 4,
+    category: 'math',
+    keywords: ['iferror', '錯誤處理'],
+    descEn: 'Return fallback value when formula has an error',
+    descZh: '若公式出錯則顯示指定替代值',
+  },
+];
+
+function rankSuggestionsFromList(list: FormulaSuggestion[], query: string, starterLimit = 8): FormulaSuggestion[] {
   const q = query.trim().toLowerCase();
   if (!q) {
-    return STARTER_IDS.map((id) => FORMULA_SUGGESTIONS.find((s) => s.id === id)!).filter(Boolean);
+    return list.slice(0, starterLimit);
   }
   const scored: Array<{ item: FormulaSuggestion; score: number }> = [];
-  for (const item of FORMULA_SUGGESTIONS) {
+  for (const item of list) {
     const lbl = item.label.toLowerCase();
     let best = 999;
     for (const kw of item.keywords) {
@@ -320,18 +443,56 @@ function rankSuggestions(query: string): FormulaSuggestion[] {
   return scored.slice(0, 8).map((s) => s.item);
 }
 
+function rankSuggestions(query: string): FormulaSuggestion[] {
+  const q = query.trim().toLowerCase();
+  if (!q) {
+    return STARTER_IDS.map((id) => FORMULA_SUGGESTIONS.find((s) => s.id === id)!).filter(Boolean);
+  }
+  return rankSuggestionsFromList(FORMULA_SUGGESTIONS, query);
+}
+
 /**
- * Compute Python formula autocomplete suggestions at `caretPos`.
- * Works both when `isPyMode` is toggled on OR when user starts typing `=` / `=py ...`.
+ * Compute formula autocomplete suggestions at `caretPos`.
+ * - In Standard Mode: suggests familiar Excel functions (`=SUM(...)`, `=AVERAGE(...)`, `=IF(...)`).
+ * - In Pro Mode: supports both `=py ...` Python scientific formulas and Excel functions.
  */
 export function getFormulaCompletions(
   draft: string,
   caretPos: number,
   isPyMode: boolean,
+  mode: 'standard' | 'pro' = 'pro',
 ): CompletionMatch | null {
   const safeCaret = Math.max(0, Math.min(draft.length, caretPos));
   const before = draft.slice(0, safeCaret);
   if (isInsideQuotes(before)) return null;
+
+  // Standard Mode: Excel-only autocomplete whenever formula starts with "="
+  if (mode === 'standard') {
+    if (!before.trimStart().startsWith('=')) return null;
+    const eqIdx = before.indexOf('=');
+    const exprBefore = before.slice(eqIdx + 1);
+    if (exprBefore.trim() === '') {
+      return {
+        tokenStart: eqIdx + 1,
+        tokenEnd: safeCaret,
+        prependPyPrefix: false,
+        items: rankSuggestionsFromList(EXCEL_FORMULA_SUGGESTIONS, ''),
+      };
+    }
+    const tokMatch = /([A-Za-z_\u4e00-\u9fff][A-Za-z0-9_.\u4e00-\u9fff]*)$/.exec(exprBefore);
+    if (!tokMatch) return null;
+    const token = tokMatch[1];
+    // Don't pop up suggestions when user is typing a pure cell address like A1 or B12
+    if (/^[A-Za-z]{1,2}\d+$/.test(token)) return null;
+    const items = rankSuggestionsFromList(EXCEL_FORMULA_SUGGESTIONS, token);
+    if (items.length === 0) return null;
+    return {
+      tokenStart: safeCaret - token.length,
+      tokenEnd: safeCaret,
+      prependPyPrefix: false,
+      items,
+    };
+  }
 
   const pyPrefixMatch = /^\s*=py(?:\s+|$)/i.exec(before);
 
@@ -381,7 +542,6 @@ export function getFormulaCompletions(
   // Right after "=py " (or empty py formula bar when focused with prefix) -> show top starters
   if (exprBefore.trim() === '') {
     if (!pyPrefixMatch && !isPyMode) return null;
-    // Only auto-popup on empty input when "=py " was explicitly typed
     if (!pyPrefixMatch) return null;
     return {
       tokenStart: safeCaret,

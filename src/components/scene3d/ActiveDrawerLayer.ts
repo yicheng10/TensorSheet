@@ -6,6 +6,7 @@ import {
   getSheetHeaderLabel,
   getSheetTabLabel,
   indexToCol,
+  isFormulaKind,
 } from '../../types/tensor';
 import { clearGroup, diffToRGB, valueToRGB, type ColormapName } from './helpers';
 
@@ -65,6 +66,9 @@ export interface DrawerRenderOptions {
   sheetTexH?: number;
   anisotropy?: number;
   fontFamily?: string;
+  hasActiveSearch?: boolean;
+  isCellMatched?: (x: number, y: number, z: number) => boolean;
+  sheetMatchCount?: (z: number) => number;
 }
 
 export function renderSheetCanvas(canvas: HTMLCanvasElement, z: number, opts: DrawerRenderOptions) {
@@ -75,10 +79,17 @@ export function renderSheetCanvas(canvas: HTMLCanvasElement, z: number, opts: Dr
   ctx.save();
   ctx.scale(canvas.width / W, canvas.height / H);
 
+  const matchCount = opts.hasActiveSearch && opts.sheetMatchCount ? opts.sheetMatchCount(z) : 0;
+
   ctx.fillStyle = opts.isDark ? '#0f172a' : '#ffffff';
   ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = opts.isDark ? 'rgba(56, 189, 248, 0.58)' : '#1e293b';
-  ctx.lineWidth = 4;
+  ctx.strokeStyle =
+    matchCount > 0
+      ? '#f59e0b'
+      : opts.isDark
+        ? 'rgba(56, 189, 248, 0.58)'
+        : '#1e293b';
+  ctx.lineWidth = matchCount > 0 ? 8 : 4;
   ctx.strokeRect(2, 2, W - 4, H - 4);
 
   const cols = Math.min(8, Math.max(6, opts.gridX));
@@ -95,11 +106,12 @@ export function renderSheetCanvas(canvas: HTMLCanvasElement, z: number, opts: Dr
   const isDiff = Boolean(opts.diffMode && opts.getPinnedVal && opts.selectedSheetZ === z);
 
   const sheetFont = opts.fontFamily || '"JetBrains Mono", "Microsoft JhengHei", sans-serif';
-  ctx.fillStyle = opts.isDark ? (isDiff ? '#fbbf24' : '#94a3b8') : '#334155';
+  ctx.fillStyle = matchCount > 0 ? '#f59e0b' : opts.isDark ? (isDiff ? '#fbbf24' : '#94a3b8') : '#334155';
   ctx.font = `700 20px ${sheetFont}`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(isDiff ? `DIFF | ${getSheetHeaderLabel(opts.axes, z)}` : getSheetHeaderLabel(opts.axes, z), 18, 25);
+  const hdrTitle = isDiff ? `DIFF | ${getSheetHeaderLabel(opts.axes, z)}` : getSheetHeaderLabel(opts.axes, z);
+  ctx.fillText(matchCount > 0 ? `${hdrTitle}  ★ ${matchCount}` : hdrTitle, 18, 25);
 
   ctx.font = '700 15px "JetBrains Mono", sans-serif';
   ctx.textAlign = 'center';
@@ -127,8 +139,9 @@ export function renderSheetCanvas(canvas: HTMLCanvasElement, z: number, opts: Dr
       const cy = padTop + (y - 1) * cellH;
       const cell = opts.getCellAt(x, y, z);
       const hasData = cellHasData(cell);
+      const isMatched = Boolean(opts.hasActiveSearch && opts.isCellMatched && opts.isCellMatched(x, y, z));
       const rawDisplayVal = hasData && cell
-        ? cell.kind === 'py_formula'
+        ? isFormulaKind(cell.kind)
           ? cell.cachedValue
           : (cell.cachedValue ?? cell.raw)
         : undefined;
@@ -151,7 +164,9 @@ export function renderSheetCanvas(canvas: HTMLCanvasElement, z: number, opts: Dr
         }
       }
 
-      if (opts.heatmapEnabled && hasNum) {
+      if (isMatched) {
+        ctx.fillStyle = opts.isDark ? 'rgba(245, 158, 11, 0.35)' : 'rgba(251, 191, 36, 0.38)';
+      } else if (opts.heatmapEnabled && hasNum) {
         const inRange = rawDisplayVal >= opts.filterMin && rawDisplayVal <= opts.filterMax;
         const rgb = valueToRGB(rawDisplayVal, opts.colormap, opts.dataMin, opts.dataMax);
         ctx.fillStyle = inRange ? `rgb(${rgb.r},${rgb.g},${rgb.b})` : `rgba(${rgb.r},${rgb.g},${rgb.b},0.14)`;
@@ -166,11 +181,11 @@ export function renderSheetCanvas(canvas: HTMLCanvasElement, z: number, opts: Dr
       }
       ctx.fillRect(cx + 1, cy + 1, cellW - 2, cellH - 2);
 
-      ctx.strokeStyle = opts.isDark ? 'rgba(51, 65, 85, 0.55)' : '#cbd5e1';
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = isMatched ? '#f59e0b' : opts.isDark ? 'rgba(51, 65, 85, 0.55)' : '#cbd5e1';
+      ctx.lineWidth = isMatched ? 3.5 : 1.5;
       ctx.strokeRect(cx + 1, cy + 1, cellW - 2, cellH - 2);
 
-      if (cell?.kind === 'py_formula' && cell.dirty) {
+      if (isFormulaKind(cell?.kind) && cell?.dirty) {
         ctx.fillStyle = '#f97316';
         ctx.beginPath();
         ctx.moveTo(cx + cellW - 14, cy + 1);
@@ -184,6 +199,8 @@ export function renderSheetCanvas(canvas: HTMLCanvasElement, z: number, opts: Dr
         const textStr = formatCellDisplay(cell).slice(0, 7);
         if (cell.cachedType === 'error') {
           ctx.fillStyle = '#f87171';
+        } else if (isMatched) {
+          ctx.fillStyle = opts.isDark ? '#fef08a' : '#92400e';
         } else if (opts.heatmapEnabled && hasNum) {
           const inRange = rawDisplayVal >= opts.filterMin && rawDisplayVal <= opts.filterMax;
           ctx.fillStyle = inRange ? '#ffffff' : opts.isDark ? 'rgba(148,163,184,0.35)' : '#94a3b8';

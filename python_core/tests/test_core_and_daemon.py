@@ -387,3 +387,116 @@ def test_stdio_daemon_rpc_charts_macro_and_interrupt(tmp_path: Path):
             proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             proc.kill()
+
+
+def test_excel_formula_compiler_shift_and_daemon() -> None:
+    """Verify zero-code Excel formulas: parsing, DAG refs, row/col shifting, save/load, and daemon eval."""
+    from ts_core.excel_formula import excel_to_python, is_excel_formula_raw, shift_excel_formula_refs
+    from ts_core.dag import propagate_dirty
+
+    assert is_excel_formula_raw("=SUM(A1:A10)") is True
+    assert is_excel_formula_raw("=A1+B1") is True
+    assert is_excel_formula_raw("=py np.sum(r('A1:A10'))") is False
+    assert is_excel_formula_raw("plain text") is False
+
+    py_code = excel_to_python('=IF(AVERAGE(B2:B5)>=60, "及格", "不及格")')
+    assert "_xl_average(r('B2:B5', dtype=object))" in py_code
+    assert '"及格"' in py_code or "'及格'" in py_code
+
+    # Row insertion shifts Excel formula refs while keeping string literals untouched
+    shifted = shift_excel_formula_refs('=SUM(B2:B5) + IF(B2>=60, 1, 0)', "row", 2, 1, 1)
+    assert shifted == '=SUM(B3:B6) + IF(B3>=60, 1, 0)'
+
+    # Store-level recognition, DAG propagation, shift_grid, and round-trip load
+    store = WorkbookStore()
+    store.set_cell_op(CellWriteOp(pos=[1, 1, 1], raw="姓名"))
+    store.set_cell_op(CellWriteOp(pos=[2, 1, 1], raw="國文"))
+    store.set_cell_op(CellWriteOp(pos=[1, 2, 1], raw="小明"))
+    store.set_cell_op(CellWriteOp(pos=[2, 2, 1], raw=80))
+    store.set_cell_op(CellWriteOp(pos=[1, 3, 1], raw="小華"))
+    store.set_cell_op(CellWriteOp(pos=[2, 3, 1], raw=50))
+    store.set_cell_op(CellWriteOp(pos=[2, 4, 1], raw="=SUM(B2:B3)"))
+    sum_cell = store.get_cell([2, 4, 1])
+    assert sum_cell is not None and sum_cell.kind == "excel_formula"
+    assert sum_cell.raw == "=SUM(B2:B3)"
+    assert any(ref.range == "B2:B3" for ref in sum_cell.refs)
+
+    # Editing B2 marks B4 dirty via DAG
+    sum_cell.dirty = False
+    dirty_info = propagate_dirty(store, [[2, 2, 1]])
+    assert "2,4,1" in dirty_info["dirtyCells"]
+
+    # Insert row above row 2 shifts formula in B4 -> B5 with B3:B4
+    store.shift_grid("row", 2, 1, 1, [])
+    moved_sum = store.get_cell([2, 5, 1])
+    assert moved_sum is not None and moved_sum.raw == "=SUM(B3:B4)"
+
+    # Round-trip serialization preserves excel_formula kind and raw
+    state_dict = store.to_state().model_dump(mode="json")
+    store2 = WorkbookStore()
+    store2.load_from_dict(state_dict)
+    reloaded = store2.get_cell([2, 5, 1])
+    assert reloaded is not None and reloaded.kind == "excel_formula" and reloaded.raw == "=SUM(B3:B4)"
+
+    # Live daemon evaluation of Excel formulas (teacher & accounting scenarios)
+    proc = subprocess.Popen(
+        [sys.executable, "-u", str(DAEMON_SCRIPT)],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        cwd=str(DAEMON_SCRIPT.parent),
+    )
+    assert proc.stdin is not None and proc.stdout is not None
+
+    def rpc(method: str, params: dict | None = None, req_id: int = 1) -> dict:
+        assert proc.stdin is not None and proc.stdout is not None
+        line = json.dumps({"id": req_id, "method": method, "params": params or {}}) + "\n"
+        proc.stdin.write(line.encode("utf-8"))
+        proc.stdin.flush()
+        while True:
+            raw = proc.stdout.readline()
+            assert raw, "daemon exited unexpectedly"
+            msg = json.loads(raw.decode("utf-8"))
+            if msg.get("id") == req_id:
+                assert msg.get("error") is None, f"RPC error: {msg}"
+                return msg["result"]
+
+    try:
+        rpc(
+            "batch_cells",
+            {
+                "ops": [
+                    {"pos": [1, 1, 1], "raw": "文具"},
+                    {"pos": [2, 1, 1], "raw": 120},
+                    {"pos": [1, 2, 1], "raw": "餐費"},
+                    {"pos": [2, 2, 1], "raw": 250},
+                    {"pos": [1, 3, 1], "raw": "文具"},
+                    {"pos": [2, 3, 1], "raw": 80},
+                    {"pos": [2, 4, 1], "raw": "=SUM(B1:B3)"},
+                    {"pos": [2, 5, 1], "raw": "=ROUND(AVERAGE(B1:B3), 1)"},
+                    {"pos": [2, 6, 1], "raw": '=SUMIF(A1:A3, "文具", B1:B3)'},
+                    {"pos": [2, 7, 1], "raw": '=COUNTIF(B1:B3, ">=100")'},
+                    {"pos": [2, 8, 1], "raw": '=IF(B4>=400, "超支", "正常")'},
+                    {"pos": [2, 9, 1], "raw": "=B1/0"},
+                    {"pos": [2, 10, 1], "raw": '=IFERROR(B1/0, 0)'},
+                ]
+            },
+            req_id=1,
+        )
+        ev = rpc("eval_cells", {"scope": "sheet", "contextSheetZ": 1, "contextDrawer": []}, req_id=2)
+        by_pos = {tuple(c["pos"]): c for c in ev["updatedCells"]}
+        assert by_pos[(2, 4, 1)]["cachedValue"] == 450
+        assert by_pos[(2, 5, 1)]["cachedValue"] == 150.0
+        assert by_pos[(2, 6, 1)]["cachedValue"] == 200
+        assert by_pos[(2, 7, 1)]["cachedValue"] == 2
+        assert by_pos[(2, 8, 1)]["cachedValue"] == "超支"
+        assert by_pos[(2, 9, 1)]["cachedValue"] == "#DIV/0!"
+        assert by_pos[(2, 10, 1)]["cachedValue"] == 0
+        rpc("shutdown", req_id=3)
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+

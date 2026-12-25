@@ -128,7 +128,7 @@ def export_csv_bytes(
         header = [f"d{i + 1}" for i in range(max_dim)] + ["kind", "raw", "value"]
         writer.writerow(header)
         for cell in store.cells.values():
-            if cell.raw is None and cell.kind != "py_formula":
+            if cell.raw is None and cell.kind not in ("py_formula", "excel_formula"):
                 continue
             pos_padded = cell.pos + [1] * (max_dim - len(cell.pos))
             writer.writerow(pos_padded + [cell.kind, cell.raw, cell.cachedValue])

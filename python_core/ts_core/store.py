@@ -9,6 +9,11 @@ import math
 import re
 from typing import Any
 
+from ts_core.excel_formula import (
+    excel_to_python,
+    is_excel_formula_raw,
+    shift_excel_formula_refs,
+)
 from ts_core.schemas import (
     AxisDef,
     CellBorder,
@@ -232,11 +237,15 @@ def is_py_formula_raw(raw: Any) -> bool:
     return s.startswith("=py ") or s.startswith("=py\n") or s.startswith("=py\t")
 
 
+def is_formula_kind(kind: str | None) -> bool:
+    return kind in ("py_formula", "excel_formula")
+
+
 def cell_has_data(cell: CellData | None) -> bool:
     """Return True if cell contains a value or formula (ignoring style-only empty cells)."""
     if cell is None:
         return False
-    if cell.kind == "py_formula":
+    if is_formula_kind(cell.kind):
         return True
     return cell.raw is not None
 
@@ -341,6 +350,11 @@ class WorkbookStore:
                 max_v = v
         return max_v
 
+    def _sheet_labels(self) -> list[Any] | None:
+        if len(self.axes) > 2 and self.axes[2].coords:
+            return list(self.axes[2].coords)
+        return None
+
     def get_cell(self, pos: list[int]) -> CellData | None:
         return self.cells.get(canonical_key(pos))
 
@@ -349,7 +363,7 @@ class WorkbookStore:
         if not cell_has_data(cell):
             return None
         assert cell is not None
-        if cell.kind == "py_formula":
+        if is_formula_kind(cell.kind):
             if cell.cachedType == "scalar":
                 return cell.cachedValue
             return None
@@ -595,7 +609,7 @@ class WorkbookStore:
         if raw is None or (isinstance(raw, str) and raw.strip() == ""):
             if existing is not None:
                 had_data = cell_has_data(existing)
-                if existing.kind == "py_formula":
+                if is_formula_kind(existing.kind):
                     deleted.extend(self.clear_spilled_from(key))
                 if preserved_style:
                     cleared = CellData(
@@ -614,14 +628,30 @@ class WorkbookStore:
                     changed_positions.append(cpos)
             return updated, deleted, changed_positions
 
-        is_formula = op.kind == "py_formula" or (op.kind is None and is_py_formula_raw(raw))
+        is_py = op.kind == "py_formula" or (op.kind is None and is_py_formula_raw(raw))
+        is_excel = not is_py and (
+            op.kind == "excel_formula" or (op.kind is None and is_excel_formula_raw(raw))
+        )
 
-        if is_formula:
-            code = strip_py_prefix(str(raw)) if isinstance(raw, str) else str(raw)
-            spill = op.spill if op.spill is not None else (existing.spill if existing else False)
+        if is_py or is_excel:
+            if is_py:
+                code = strip_py_prefix(str(raw)) if isinstance(raw, str) else str(raw)
+                formula_kind = "py_formula"
+                spill = op.spill if op.spill is not None else (existing.spill if existing else False)
+                ref_source_code = code
+            else:
+                code = str(raw).strip()
+                if not code.startswith("="):
+                    code = f"={code}"
+                formula_kind = "excel_formula"
+                spill = False
+                try:
+                    ref_source_code = excel_to_python(code, sheet_labels=self._sheet_labels())
+                except ValueError:
+                    ref_source_code = ""
             cell = CellData(
                 pos=cpos,
-                kind="py_formula",
+                kind=formula_kind,
                 raw=code,
                 cachedValue=existing.cachedValue if existing else None,
                 cachedType=existing.cachedType if existing else None,
@@ -635,14 +665,14 @@ class WorkbookStore:
             )
             from ts_core.dag import extract_static_refs
 
-            static_refs = extract_static_refs(code, cpos[2], cpos[3:])
+            static_refs = extract_static_refs(ref_source_code, cpos[2], cpos[3:])
             if static_refs:
                 cell.refs = static_refs
             self.cells[key] = cell
             updated.append(cell)
             changed_positions.append(cpos)
         else:
-            if existing and existing.kind == "py_formula":
+            if existing and is_formula_kind(existing.kind):
                 deleted.extend(self.clear_spilled_from(key))
             val, _ = coerce_value(raw)
             cell = CellData(
@@ -734,6 +764,20 @@ class WorkbookStore:
                         cell = cell.model_copy(update={"raw": shifted_code, "refs": refs, "dirty": True})
                     else:
                         cell = cell.model_copy(update={"dirty": True})
+                elif cell.kind == "excel_formula" and isinstance(cell.raw, str):
+                    sheet_labels = self._sheet_labels()
+                    shifted_xl = shift_excel_formula_refs(
+                        cell.raw, axis, index, count, context_z, sheet_labels=sheet_labels
+                    )
+                    if shifted_xl != cell.raw:
+                        try:
+                            py_equiv = excel_to_python(shifted_xl, sheet_labels=sheet_labels)
+                            refs = extract_static_refs(py_equiv, context_z, context_drawer)
+                        except ValueError:
+                            refs = []
+                        cell = cell.model_copy(update={"raw": shifted_xl, "refs": refs, "dirty": True})
+                    else:
+                        cell = cell.model_copy(update={"dirty": True})
             final_cells[k] = cell
 
         self.cells = final_cells
@@ -778,7 +822,7 @@ class WorkbookStore:
             target_cell = next((c for c in row_cells if c.pos[0] == col), None)
             if target_cell is None or not cell_has_data(target_cell):
                 return (True, 2, "")
-            if target_cell.kind == "py_formula":
+            if is_formula_kind(target_cell.kind):
                 val = target_cell.cachedValue
             else:
                 val = target_cell.cachedValue if target_cell.cachedValue is not None else target_cell.raw
@@ -824,7 +868,7 @@ class WorkbookStore:
                 updated = c.model_copy(
                     update={
                         "pos": new_pos,
-                        "dirty": True if c.kind == "py_formula" else c.dirty,
+                        "dirty": True if is_formula_kind(c.kind) else c.dirty,
                     }
                 )
                 final_cells[canonical_key(new_pos)] = updated
@@ -937,12 +981,19 @@ class WorkbookStore:
                 else:
                     raw_val = item.get("raw")
                     kind = item.get("kind", "value")
-                    if kind == "py_formula":
+                    if is_formula_kind(kind):
                         cell = CellData.model_validate({**item, "pos": pos, "style": style_ref})
                         if not cell.refs and isinstance(cell.raw, str):
                             from ts_core.dag import extract_static_refs
 
-                            cell.refs = extract_static_refs(cell.raw, pos[2], pos[3:])
+                            if kind == "excel_formula":
+                                try:
+                                    py_equiv = excel_to_python(cell.raw, sheet_labels=self._sheet_labels())
+                                except ValueError:
+                                    py_equiv = ""
+                                cell.refs = extract_static_refs(py_equiv, pos[2], pos[3:])
+                            else:
+                                cell.refs = extract_static_refs(cell.raw, pos[2], pos[3:])
                         self.cells[key] = cell
                     else:
                         val, _ = coerce_value(raw_val)
@@ -987,7 +1038,7 @@ class WorkbookStore:
         for k, cell in self.cells.items():
             if not cell_has_data(cell):
                 continue
-            if cell.kind == "py_formula":
+            if is_formula_kind(cell.kind):
                 if cell.cachedType == "scalar" and cell.cachedValue is not None:
                     cells_values[k] = cell.cachedValue
             else:

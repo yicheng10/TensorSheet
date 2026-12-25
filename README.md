@@ -32,6 +32,10 @@ I originally built TensorSheet because I couldn't find an existing tool that fit
 
 > Licensed under **[GNU GPL-3.0-or-later](./LICENSE)** (Copyleft) — ensuring that distributed forks and improvements stay open source so the original author and the community can actually pull them back in.
 
+### Contributions & Pull Requests
+
+To keep copyright and ownership clean and simple, this repository is **not accepting external Pull Requests** at this time. You are very welcome to **fork this repository** and modify or build upon it under the GPL-3.0 license, or open an Issue to report bugs and share ideas.
+
 ---
 
 ## Purpose

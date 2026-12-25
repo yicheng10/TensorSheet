@@ -163,7 +163,7 @@ def propagate_dirty(store: WorkbookStore, changed_positions: list[list[int]]) ->
     all_impacted_positions: list[list[int]] = list(queue)
 
     formula_items = [
-        (k, c) for k, c in store.cells.items() if c.kind == "py_formula" and c.refs
+        (k, c) for k, c in store.cells.items() if c.kind in ("py_formula", "excel_formula") and c.refs
     ]
 
     while queue:

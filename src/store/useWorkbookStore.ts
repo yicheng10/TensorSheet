@@ -27,6 +27,7 @@ import {
   canonicalScopeKey,
   cellHasData,
   getSheetTabLabel,
+  isFormulaKind,
   padPos,
 } from '../types/tensor';
 
@@ -48,7 +49,7 @@ function computeNumericRange(map: Map<string, CellData>): { min: number; max: nu
   let max = -Infinity;
   for (const c of map.values()) {
     if (!cellHasData(c)) continue;
-    const v = c.kind === 'py_formula' ? c.cachedValue : (c.cachedValue ?? c.raw);
+    const v = isFormulaKind(c.kind) ? c.cachedValue : (c.cachedValue ?? c.raw);
     if (typeof v === 'number' && Number.isFinite(v)) {
       if (v < min) min = v;
       if (v > max) max = v;
@@ -158,13 +159,14 @@ interface WorkbookStore {
   jumpToRoot: () => void;
   jumpToStackIdx: (idx: number) => void;
   selectSheet: (z: number | null) => void;
+  openSheetImmediate: (z: number) => void;
   setHoveredMacroIdx: (idx: number) => void;
   setHoveredSheetZ: (z: number) => void;
-  navigateToPos: (pos: number[]) => void;
+  navigateToPos: (pos: number[], opts?: { open2D?: boolean }) => void;
   triggerCameraReset: () => void;
   // Data
   batchWriteCells: (
-    ops: Array<{ pos: number[]; raw: unknown; kind?: 'value' | 'py_formula'; spill?: boolean }>,
+    ops: Array<{ pos: number[]; raw: unknown; kind?: 'value' | 'py_formula' | 'excel_formula'; spill?: boolean }>,
   ) => Promise<{ dirtyCells: string[]; dirtyCharts: string[] }>;
   styleCells: (
     positions: number[][],
@@ -534,7 +536,7 @@ export const useWorkbookStore = create<WorkbookStore>((set, get) => ({
         }
       }
       if (!ok) continue;
-      const v = c.kind === 'py_formula' ? c.cachedValue : (c.cachedValue ?? c.raw);
+      const v = isFormulaKind(c.kind) ? c.cachedValue : (c.cachedValue ?? c.raw);
       if (typeof v === 'number' && Number.isFinite(v)) {
         count++;
         sum += v;
@@ -561,7 +563,7 @@ export const useWorkbookStore = create<WorkbookStore>((set, get) => ({
     const pos = [x, y, pin.sheetZ, ...pin.drawer];
     const c = get().cellsMap.get(canonicalKey(pos));
     if (!cellHasData(c) || !c) return null;
-    const v = c.kind === 'py_formula' ? c.cachedValue : (c.cachedValue ?? c.raw);
+    const v = isFormulaKind(c.kind) ? c.cachedValue : (c.cachedValue ?? c.raw);
     return typeof v === 'number' && Number.isFinite(v) ? v : null;
   },
 
@@ -569,7 +571,7 @@ export const useWorkbookStore = create<WorkbookStore>((set, get) => ({
     const st = get();
     let count = 0;
     for (const c of st.cellsMap.values()) {
-      if (c.kind === 'py_formula' && c.dirty) count++;
+      if (isFormulaKind(c.kind) && c.dirty) count++;
     }
     for (const ch of st.charts) {
       if (ch.dirty) count++;
@@ -665,27 +667,63 @@ export const useWorkbookStore = create<WorkbookStore>((set, get) => ({
     }
   },
 
+  openSheetImmediate: (z) => {
+    clearTransitionTimer();
+    set({
+      selectedSheetZ: Math.max(1, z),
+      closingSheetZ: null,
+      sheetTransition: 'open',
+      voxelEnabled: false,
+      hoveredSheetZ: -1,
+    });
+  },
+
   setHoveredMacroIdx: (idx) => set({ hoveredMacroIdx: idx }),
   setHoveredSheetZ: (z) => set({ hoveredSheetZ: z }),
   triggerCameraReset: () => set((s) => ({ camResetTick: s.camResetTick + 1 })),
 
-  navigateToPos: (pos) => {
+  navigateToPos: (pos, opts) => {
     const st = get();
     const maxDim = Math.max(st.getMaxDim(), pos.length);
-    const padded = padPos(pos, maxDim);
     const totalLayers = Math.max(1, Math.ceil(maxDim / 3));
+    const padded = padPos(pos, totalLayers * 3);
     clearTransitionTimer();
-    if (totalLayers > 1) {
+
+    const stack: NavEntry[] = [];
+    for (let layer = totalLayers; layer >= 2; layer--) {
+      const base = (layer - 1) * 3;
+      stack.push({
+        d0: base,
+        d1: base + 1,
+        d2: base + 2,
+        v0: padded[base] ?? 1,
+        v1: padded[base + 1] ?? 1,
+        v2: padded[base + 2] ?? 1,
+      });
+    }
+
+    const open2D = opts?.open2D ?? totalLayers === 1;
+    if (open2D) {
       set((s) => ({
-        navStack: [],
-        selectedSheetZ: null,
+        navStack: stack,
+        selectedSheetZ: padded[2] ?? 1,
         closingSheetZ: null,
-        sheetTransition: 'closed',
+        sheetTransition: 'open',
+        voxelEnabled: false,
+        hoveredMacroIdx: -1,
+        hoveredSheetZ: -1,
         camResetTick: s.camResetTick + 1,
       }));
     } else {
-      set((s) => ({ navStack: [], camResetTick: s.camResetTick + 1 }));
-      get().selectSheet(padded[2]);
+      set((s) => ({
+        navStack: stack,
+        selectedSheetZ: null,
+        closingSheetZ: null,
+        sheetTransition: 'closed',
+        hoveredMacroIdx: -1,
+        hoveredSheetZ: padded[2] ?? 1,
+        camResetTick: s.camResetTick + 1,
+      }));
     }
   },
 

@@ -3,8 +3,10 @@ import {
   ArrowDownAZ,
   ArrowLeft,
   ArrowUpZA,
+  BarChart3,
   ChevronDown,
   Columns3,
+  Compass,
   Filter,
   FilterX,
   LayoutTemplate,
@@ -26,9 +28,18 @@ import {
   getSheetHeaderLabel,
   getSheetTabLabel,
   indexToCol,
+  isExcelFormulaRaw,
+  isFormulaKind,
+  isPyFormulaRaw,
   type CellData,
 } from '../../types/tensor';
-import { CHART_PRESETS, type ChartPreset } from '../charts/chartPresets';
+import {
+  buildSimpleChartCode,
+  CHART_PRESETS,
+  SIMPLE_CHART_TYPES,
+  type ChartPreset,
+  type SimpleChartType,
+} from '../charts/chartPresets';
 import { diffToRGB, valueToRGB } from '../scene3d/helpers';
 import {
   BLANK_TOKEN,
@@ -57,6 +68,10 @@ function getEditableCellString(cell: CellData | undefined): string {
   if (cell.kind === 'py_formula') {
     const s = String(cell.raw ?? '');
     return s.trim().toLowerCase().startsWith('=py') ? s : `=py ${s}`;
+  }
+  if (cell.kind === 'excel_formula') {
+    const s = String(cell.raw ?? '');
+    return s.trim().startsWith('=') ? s : `=${s}`;
   }
   return cell.raw === null || cell.raw === undefined ? '' : String(cell.raw);
 }
@@ -113,6 +128,7 @@ export function CanvasGrid2D() {
   const cellsMap = useWorkbookStore((s) => s.cellsMap);
   const styles = useWorkbookStore((s) => s.styles);
   const getCurrentLayer = useWorkbookStore((s) => s.getCurrentLayer);
+  const getMaxDim = useWorkbookStore((s) => s.getMaxDim);
   const getDimExtent = useWorkbookStore((s) => s.getDimExtent);
   const getFixedOuterMap = useWorkbookStore((s) => s.getFixedOuterMap);
   const buildFullPos = useWorkbookStore((s) => s.buildFullPos);
@@ -142,9 +158,14 @@ export function CanvasGrid2D() {
   const getSheetStats = useWorkbookStore((s) => s.getSheetStats);
   const adjustCurrentSheetByDelta = useWorkbookStore((s) => s.adjustCurrentSheetByDelta);
 
+  const workspaceMode = useWorkspaceStore((s) => s.workspaceMode);
+  const setWorkspaceMode = useWorkspaceStore((s) => s.setWorkspaceMode);
+  const searchHighlightKeys = useWorkspaceStore((s) => s.searchHighlightKeys);
+  const searchHighlightEnabled = useWorkspaceStore((s) => s.searchHighlightEnabled);
   const locale = useWorkspaceStore((s) => s.locale);
   const theme = useWorkspaceStore((s) => s.theme);
   const gridFont = useWorkspaceStore((s) => s.gridFont);
+  const isStandard = workspaceMode === 'standard';
   const isDark = theme === 'cad';
   const isZh = locale === 'zh-TW';
 
@@ -236,7 +257,7 @@ export function CanvasGrid2D() {
         const colIdx = Number(colStr);
         const cell = cellsMap.get(canonicalKey(buildFullPos(colIdx, y, selectedSheetZ)));
         const rawVal = cellHasData(cell) && cell
-          ? cell.kind === 'py_formula'
+          ? isFormulaKind(cell.kind)
             ? cell.cachedValue
             : (cell.cachedValue ?? cell.raw)
           : null;
@@ -352,16 +373,20 @@ export function CanvasGrid2D() {
   }, [anchor, focus]);
 
   const selectionSummary = useMemo(() => {
-    if (!selRect || selectedSheetZ === null) return { total: 0, numeric: 0 };
+    if (!selRect || selectedSheetZ === null) return { total: 0, numeric: 0, sum: 0, avg: null as number | null };
     const total = (selRect.x2 - selRect.x1 + 1) * (selRect.y2 - selRect.y1 + 1);
     let numeric = 0;
+    let sum = 0;
     // Fast sparse scan when selection is large
     if (total > 2000) {
       for (const c of cellsMap.values()) {
         if (!cellHasData(c) || c.pos[2] !== selectedSheetZ) continue;
         if (c.pos[0] >= selRect.x1 && c.pos[0] <= selRect.x2 && c.pos[1] >= selRect.y1 && c.pos[1] <= selRect.y2) {
-          const val = c.kind === 'py_formula' ? c.cachedValue : (c.cachedValue ?? c.raw);
-          if (typeof val === 'number') numeric++;
+          const val = isFormulaKind(c.kind) ? c.cachedValue : (c.cachedValue ?? c.raw);
+          if (typeof val === 'number' && Number.isFinite(val)) {
+            numeric++;
+            sum += val;
+          }
         }
       }
     } else {
@@ -369,12 +394,15 @@ export function CanvasGrid2D() {
         for (let x = selRect.x1; x <= selRect.x2; x++) {
           const cell = cellsMap.get(canonicalKey(buildFullPos(x, y, selectedSheetZ)));
           if (!cellHasData(cell) || !cell) continue;
-          const val = cell.kind === 'py_formula' ? cell.cachedValue : (cell.cachedValue ?? cell.raw);
-          if (typeof val === 'number') numeric++;
+          const val = isFormulaKind(cell.kind) ? cell.cachedValue : (cell.cachedValue ?? cell.raw);
+          if (typeof val === 'number' && Number.isFinite(val)) {
+            numeric++;
+            sum += val;
+          }
         }
       }
     }
-    return { total, numeric };
+    return { total, numeric, sum, avg: numeric > 0 ? sum / numeric : null };
   }, [selRect, selectedSheetZ, cellsMap, buildFullPos]);
 
   const focusAnchorInput = useCallback(() => {
@@ -543,18 +571,20 @@ export function CanvasGrid2D() {
           const py = HEADER_H + (vry - 1) * ROW_H + offY;
           for (let cx = cStart; cx <= cEnd; cx++) {
             const px = HEADER_W + (cx - 1) * COL_W + offX;
-            const cell = cellsMap.get(canonicalKey(buildFullPos(cx, ry, selectedSheetZ)));
+            const cellKey = canonicalKey(buildFullPos(cx, ry, selectedSheetZ));
+            const cell = cellsMap.get(cellKey);
             const style = cell?.style ? styles[cell.style] : undefined;
             const hasData = cellHasData(cell);
             const rawVal = hasData && cell
-              ? cell.kind === 'py_formula'
+              ? isFormulaKind(cell.kind)
                 ? cell.cachedValue
                 : (cell.cachedValue ?? cell.raw)
               : undefined;
             const hasNum = typeof rawVal === 'number';
 
-            // Background fill (Diff > Heatmap > Style fill)
-            const isDiffActive = diffMode && Boolean(pinnedSheet);
+            // Background fill (Diff > Heatmap > Style fill) — Diff/Heatmap are Pro Mode only
+            const isDiffActive = !isStandard && diffMode && Boolean(pinnedSheet);
+            const isHeatmapActive = !isStandard && heatmapEnabled;
             let diffVal: number | null = null;
             if (isDiffActive && hasNum) {
               const refVal = getPinnedCellNumeric(cx, ry);
@@ -564,7 +594,7 @@ export function CanvasGrid2D() {
                 ctx.fillStyle = `rgb(${rgb.r},${rgb.g},${rgb.b})`;
                 ctx.fillRect(px, py, COL_W, ROW_H);
               }
-            } else if (heatmapEnabled && hasNum) {
+            } else if (isHeatmapActive && hasNum) {
               const inRange = rawVal >= filterMin && rawVal <= filterMax;
               const rgb = valueToRGB(rawVal, colormap, dataRange.min, dataRange.max);
               ctx.fillStyle = inRange
@@ -581,6 +611,15 @@ export function CanvasGrid2D() {
             ctx.lineWidth = 1;
             ctx.strokeRect(px + 0.5, py + 0.5, COL_W, ROW_H);
 
+            // Pro Mode Visual Query match highlight
+            if (!isStandard && searchHighlightEnabled && searchHighlightKeys.has(cellKey)) {
+              ctx.fillStyle = isDark ? 'rgba(251, 191, 36, 0.22)' : 'rgba(245, 158, 11, 0.22)';
+              ctx.fillRect(px + 1, py + 1, COL_W - 2, ROW_H - 2);
+              ctx.strokeStyle = isDark ? '#fbbf24' : '#d97706';
+              ctx.lineWidth = 1.75;
+              ctx.strokeRect(px + 1.5, py + 1.5, COL_W - 3, ROW_H - 3);
+            }
+
             // Selection tint
             if (selRect && cx >= selRect.x1 && cx <= selRect.x2 && ry >= selRect.y1 && ry <= selRect.y2) {
               ctx.fillStyle = pickTarget
@@ -591,8 +630,8 @@ export function CanvasGrid2D() {
               ctx.fillRect(px, py, COL_W, ROW_H);
             }
 
-            // Dirty triangle
-            if (cell?.kind === 'py_formula' && cell.dirty) {
+            // Dirty triangle (Pro Mode manual refresh indicator)
+            if (!isStandard && isFormulaKind(cell?.kind) && cell?.dirty) {
               ctx.fillStyle = '#f97316';
               ctx.beginPath();
               ctx.moveTo(px + COL_W - 9, py + 1);
@@ -635,7 +674,7 @@ export function CanvasGrid2D() {
                   ctx.fillStyle = isDark ? '#f87171' : '#dc2626';
                 } else if (diffVal !== null) {
                   ctx.fillStyle = '#ffffff';
-                } else if (heatmapEnabled && hasNum) {
+                } else if (isHeatmapActive && hasNum) {
                   ctx.fillStyle = rawVal >= filterMin && rawVal <= filterMax ? '#ffffff' : isDark ? 'rgba(148,163,184,0.4)' : '#94a3b8';
                 } else if (style?.color) {
                   ctx.fillStyle = style.color;
@@ -655,7 +694,7 @@ export function CanvasGrid2D() {
                 ctx.beginPath();
                 ctx.rect(px + 2, py + 1, COL_W - 4, ROW_H - 2);
                 ctx.clip();
-                if ((diffVal !== null || (heatmapEnabled && hasNum && rawVal >= filterMin && rawVal <= filterMax))) {
+                if ((diffVal !== null || (isHeatmapActive && hasNum && rawVal >= filterMin && rawVal <= filterMax))) {
                   ctx.shadowColor = 'rgba(0,0,0,0.75)';
                   ctx.shadowBlur = 3;
                 }
@@ -878,7 +917,10 @@ export function CanvasGrid2D() {
     ctx.strokeRect(0.5, 0.5, HEADER_W - 0.5, HEADER_H - 0.5);
   }, [
     isOpen,
+    isStandard,
     isDark,
+    searchHighlightKeys,
+    searchHighlightEnabled,
     gridFont,
     axes,
     selectedSheetZ,
@@ -965,7 +1007,7 @@ export function CanvasGrid2D() {
       for (let y = selRect.y1; y <= selRect.y2; y++) {
         const cell = cellsMap.get(canonicalKey(buildFullPos(srcCol, y, selectedSheetZ)));
         if (cellHasData(cell) && cell) {
-          rowsOut.push({ rowY: y, text: String(cell.kind === 'py_formula' ? (cell.cachedValue ?? '') : (cell.raw ?? '')) });
+          rowsOut.push({ rowY: y, text: String(isFormulaKind(cell.kind) ? (cell.cachedValue ?? '') : (cell.raw ?? '')) });
         }
       }
     } else {
@@ -979,7 +1021,7 @@ export function CanvasGrid2D() {
           }
         }
         if (match) {
-          rowsOut.push({ rowY: c.pos[1], text: String(c.kind === 'py_formula' ? (c.cachedValue ?? '') : (c.raw ?? '')) });
+          rowsOut.push({ rowY: c.pos[1], text: String(isFormulaKind(c.kind) ? (c.cachedValue ?? '') : (c.raw ?? '')) });
         }
       }
       rowsOut.sort((a, b) => a.rowY - b.rowY);
@@ -995,6 +1037,9 @@ export function CanvasGrid2D() {
 
   const handleShiftGrid = (axis: 'row' | 'col', index: number, count: number, label: string) => {
     void shiftGrid(axis, index, count).then(() => {
+      if (isStandard) {
+        void evalCells({ scope: 'sheet', force: false, includeCharts: true });
+      }
       showToast(t.shiftedToast(label));
     });
   };
@@ -1040,16 +1085,31 @@ export function CanvasGrid2D() {
     setInlineDraft('');
     const pos = buildFullPos(x, y, selectedSheetZ);
     const trimmed = raw.trim();
-    const isPy = trimmed.toLowerCase().startsWith('=py ');
+    const isPy = !isStandard && isPyFormulaRaw(trimmed);
+    const isExcel = !isPy && isExcelFormulaRaw(trimmed);
+    const kind =
+      trimmed === ''
+        ? undefined
+        : isPy
+          ? 'py_formula'
+          : isExcel
+            ? 'excel_formula'
+            : 'value';
     try {
-      await batchWriteCells([
+      const dirty = await batchWriteCells([
         {
           pos,
           raw: trimmed === '' ? null : raw,
-          kind: trimmed === '' ? undefined : isPy ? 'py_formula' : 'value',
+          kind,
         },
       ]);
-      if (isPy) await evalCells({ scope: 'single', positions: [pos] });
+      if (isStandard) {
+        if (isExcel || dirty.dirtyCells.length > 0 || dirty.dirtyCharts.length > 0) {
+          await evalCells({ scope: 'sheet', force: false, includeCharts: dirty.dirtyCharts.length > 0 });
+        }
+      } else if (isPy || isExcel) {
+        await evalCells({ scope: 'single', positions: [pos] });
+      }
     } catch (e) {
       showToast(e instanceof Error ? e.message : String(e));
     } finally {
@@ -1119,7 +1179,12 @@ export function CanvasGrid2D() {
     });
     if (ops.length > 0) {
       void batchWriteCells(ops).then((dirty) => {
-        showToast(t.pastedCells(ops.length, dirty.dirtyCells.length + dirty.dirtyCharts.length));
+        if (isStandard && (dirty.dirtyCells.length > 0 || dirty.dirtyCharts.length > 0)) {
+          void evalCells({ scope: 'sheet', force: false, includeCharts: dirty.dirtyCharts.length > 0 });
+          showToast(t.pastedCells(ops.length, 0));
+        } else {
+          showToast(t.pastedCells(ops.length, dirty.dirtyCells.length + dirty.dirtyCharts.length));
+        }
       });
     }
   };
@@ -1133,7 +1198,12 @@ export function CanvasGrid2D() {
         ops.push({ pos: buildFullPos(x, y, selectedSheetZ), raw: null });
       }
     }
-    void batchWriteCells(ops).then(() => showToast(t.clearedRange(rect.range)));
+    void batchWriteCells(ops).then((dirty) => {
+      if (isStandard && (dirty.dirtyCells.length > 0 || dirty.dirtyCharts.length > 0)) {
+        void evalCells({ scope: 'sheet', force: false, includeCharts: dirty.dirtyCharts.length > 0 });
+      }
+      showToast(t.clearedRange(rect.range));
+    });
   };
 
   const handleToggleStyle = (key: 'bold' | 'italic') => {
@@ -1171,6 +1241,22 @@ export function CanvasGrid2D() {
     await createChart({ title, code: preset.buildCode(rangeArg), autoRender: true });
   };
 
+  const handlePlotSimpleChart = async (chartType: SimpleChartType) => {
+    setChartPresetOpen(false);
+    const rect = getSelectionRect();
+    const rng = rect ? rect.range : 'A1:B6';
+    const opt = SIMPLE_CHART_TYPES.find((c) => c.id === chartType) ?? SIMPLE_CHART_TYPES[0];
+    const title = isZh ? opt.nameZh : opt.nameEn;
+    const code = buildSimpleChartCode({
+      type: chartType,
+      range: rng,
+      title,
+      xLabel: '',
+      yLabel: '',
+    });
+    await createChart({ title, code, contextSheetZ: selectedSheetZ, autoRender: true });
+  };
+
   const animClass =
     sheetTransition === 'closing'
       ? 'opacity-0 scale-90 pointer-events-none transition-all duration-200 ease-in'
@@ -1189,7 +1275,7 @@ export function CanvasGrid2D() {
 
   const inlineCompletion =
     isEditing && !inlineSuggDismissed && inlineDraft.trimStart().startsWith('=')
-      ? getFormulaCompletions(inlineDraft, inlineCaret, false)
+      ? getFormulaCompletions(inlineDraft, inlineCaret, false, workspaceMode)
       : null;
 
   const acceptInlineSuggestion = (item: FormulaSuggestion) => {
@@ -1246,90 +1332,114 @@ export function CanvasGrid2D() {
       }}
     >
       {/* Header */}
-      <div className="px-4 py-2 border-b border-slate-200 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/75">
-        <div className="min-w-0 flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => selectSheet(null)}
-            className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-cyan-500/20 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-cyan-500/40 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-cyan-200 flex items-center gap-1.5 shrink-0 transition"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{t.backTo3D}</span>
-          </button>
-          <div className="min-w-0 flex items-center gap-2">
-            <span
-              onDoubleClick={() => startTabRename(selectedSheetZ)}
-              title={t.renameSheetHint}
-              className="px-2 py-0.5 rounded bg-blue-50 dark:bg-cyan-500/20 text-blue-700 dark:text-cyan-300 font-mono text-[11px] font-bold border border-blue-200 dark:border-cyan-500/40 cursor-pointer hover:border-blue-400 transition"
-            >
-              {getSheetHeaderLabel(axes, selectedSheetZ)}
+      {isStandard ? (
+        getMaxDim() > 3 && (
+          <div className="px-4 py-1.5 border-b border-blue-200 dark:border-cyan-500/35 bg-blue-50/80 dark:bg-cyan-500/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-blue-800 dark:text-cyan-200 font-medium">
+              {t.highDimBanner(getMaxDim())}
             </span>
-            <h3 className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">{t.sheetEditor}</h3>
-            {sheetTransition === 'open' && (
-              <span className="hidden sm:inline-flex px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/35 font-mono text-[10px]">
-                {t.paused3D}
-              </span>
-            )}
-            <span className="hidden lg:inline text-[10px] font-mono text-slate-400 truncate">· {pathSub}</span>
-          </div>
-        </div>
-        {/* Quick adjust + Pin & Diff controls */}
-        <div className="flex items-center gap-1.5 text-[11px]">
-          <button
-            type="button"
-            onClick={() => void adjustCurrentSheetByDelta(-2)}
-            className="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-mono text-slate-700 dark:text-slate-200 transition"
-          >
-            -2
-          </button>
-          <button
-            type="button"
-            onClick={() => void adjustCurrentSheetByDelta(2)}
-            className="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-mono text-slate-700 dark:text-slate-200 transition"
-          >
-            +2
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              pinCurrentSheet();
-              showToast(t.pinnedToast);
-            }}
-            className="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-500/20 border border-slate-200 dark:border-slate-700 hover:border-amber-300 dark:hover:border-amber-500/50 text-slate-700 dark:text-slate-200 hover:text-amber-700 dark:hover:text-amber-300 font-medium flex items-center gap-1 transition"
-          >
-            <Pin className="w-3 h-3" />
-            <span>{t.pinSheet}</span>
-          </button>
-          {pinnedSheet && (
             <button
               type="button"
-              onClick={() => setDiffMode(!diffMode)}
-              className={`px-2 py-0.5 rounded-lg border font-medium transition ${
-                diffMode
-                  ? 'bg-amber-500/25 border-amber-400 text-amber-800 dark:text-amber-200 font-semibold'
-                  : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-amber-400'
-              }`}
+              onClick={() => {
+                setWorkspaceMode('pro');
+                selectSheet(null);
+                showToast(t.switchedToPro);
+              }}
+              className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 dark:bg-cyan-600 dark:hover:bg-cyan-500 text-white text-[11px] font-semibold flex items-center gap-1 transition"
             >
-              {t.diffMode}
+              <Compass className="w-3.5 h-3.5" />
+              <span>{t.switchToProBtn}</span>
             </button>
-          )}
-        </div>
-      </div>
+          </div>
+        )
+      ) : (
+        <>
+          <div className="px-4 py-2 border-b border-slate-200 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/75">
+            <div className="min-w-0 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => selectSheet(null)}
+                className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-cyan-500/20 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-cyan-500/40 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-blue-700 dark:hover:text-cyan-200 flex items-center gap-1.5 shrink-0 transition"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>{t.backTo3D}</span>
+              </button>
+              <div className="min-w-0 flex items-center gap-2">
+                <span
+                  onDoubleClick={() => startTabRename(selectedSheetZ)}
+                  title={t.renameSheetHint}
+                  className="px-2 py-0.5 rounded bg-blue-50 dark:bg-cyan-500/20 text-blue-700 dark:text-cyan-300 font-mono text-[11px] font-bold border border-blue-200 dark:border-cyan-500/40 cursor-pointer hover:border-blue-400 transition"
+                >
+                  {getSheetHeaderLabel(axes, selectedSheetZ)}
+                </span>
+                <h3 className="font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">{t.sheetEditor}</h3>
+                {sheetTransition === 'open' && (
+                  <span className="hidden sm:inline-flex px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/35 font-mono text-[10px]">
+                    {t.paused3D}
+                  </span>
+                )}
+                <span className="hidden lg:inline text-[10px] font-mono text-slate-400 truncate">· {pathSub}</span>
+              </div>
+            </div>
+            {/* Quick adjust + Pin & Diff controls */}
+            <div className="flex items-center gap-1.5 text-[11px]">
+              <button
+                type="button"
+                onClick={() => void adjustCurrentSheetByDelta(-2)}
+                className="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-mono text-slate-700 dark:text-slate-200 transition"
+              >
+                -2
+              </button>
+              <button
+                type="button"
+                onClick={() => void adjustCurrentSheetByDelta(2)}
+                className="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-mono text-slate-700 dark:text-slate-200 transition"
+              >
+                +2
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  pinCurrentSheet();
+                  showToast(t.pinnedToast);
+                }}
+                className="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-500/20 border border-slate-200 dark:border-slate-700 hover:border-amber-300 dark:hover:border-amber-500/50 text-slate-700 dark:text-slate-200 hover:text-amber-700 dark:hover:text-amber-300 font-medium flex items-center gap-1 transition"
+              >
+                <Pin className="w-3 h-3" />
+                <span>{t.pinSheet}</span>
+              </button>
+              {pinnedSheet && (
+                <button
+                  type="button"
+                  onClick={() => setDiffMode(!diffMode)}
+                  className={`px-2 py-0.5 rounded-lg border font-medium transition ${
+                    diffMode
+                      ? 'bg-amber-500/25 border-amber-400 text-amber-800 dark:text-amber-200 font-semibold'
+                      : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-amber-400'
+                  }`}
+                >
+                  {t.diffMode}
+                </button>
+              )}
+            </div>
+          </div>
 
-      {/* Pinned Banner */}
-      {pinnedSheet && (
-        <div className="px-4 py-1 bg-amber-50 dark:bg-amber-500/15 border-b border-amber-200 dark:border-amber-500/35 text-[11px] font-mono text-amber-800 dark:text-amber-200 flex items-center justify-between">
-          <span className="truncate">
-            {t.pinnedPrefix}: {pinnedSheet.label}
-          </span>
-          <button
-            type="button"
-            onClick={unpinSheet}
-            className="text-amber-700 dark:text-amber-300 hover:underline font-sans font-semibold shrink-0 ml-2"
-          >
-            {t.unpin}
-          </button>
-        </div>
+          {/* Pinned Banner */}
+          {pinnedSheet && (
+            <div className="px-4 py-1 bg-amber-50 dark:bg-amber-500/15 border-b border-amber-200 dark:border-amber-500/35 text-[11px] font-mono text-amber-800 dark:text-amber-200 flex items-center justify-between">
+              <span className="truncate">
+                {t.pinnedPrefix}: {pinnedSheet.label}
+              </span>
+              <button
+                type="button"
+                onClick={unpinSheet}
+                className="text-amber-700 dark:text-amber-300 hover:underline font-sans font-semibold shrink-0 ml-2"
+              >
+                {t.unpin}
+              </button>
+            </div>
+          )}
+        </>
       )}
 
       {/* Formula Bar */}
@@ -1787,13 +1897,14 @@ export function CanvasGrid2D() {
         </div>
       </div>
 
-      {/* Footer with Google Sheets-style Z Sheet Tabs & Sheet Stats */}
+      {/* Footer with Google Sheets-style Sheet Tabs & Stats */}
       <div className="px-3 py-1.5 border-t border-slate-200 dark:border-slate-700/70 bg-slate-50 dark:bg-slate-900/75 flex items-center justify-between gap-3 text-[11px] font-mono text-slate-600 dark:text-slate-300">
         <div className="flex items-center gap-1 overflow-x-auto min-w-0">
           {Array.from({ length: zCount }, (_, i) => {
             const z = i + 1;
             const active = z === selectedSheetZ;
-            const tabLabel = getSheetTabLabel(axes, z);
+            const friendlyFallback = isStandard ? t.sheetDefaultName(z) : undefined;
+            const tabLabel = getSheetTabLabel(axes, z, friendlyFallback);
             if (editingTabZ === z) {
               return (
                 <input
@@ -1801,7 +1912,7 @@ export function CanvasGrid2D() {
                   type="text"
                   autoFocus
                   value={tabDraft}
-                  placeholder={`Z=${z}`}
+                  placeholder={isStandard ? t.sheetDefaultName(z) : `Z=${z}`}
                   onFocus={(e) => e.currentTarget.select()}
                   onChange={(e) => setTabDraft(e.target.value)}
                   onKeyDown={(e) => {
@@ -1820,7 +1931,7 @@ export function CanvasGrid2D() {
                   onBlur={(e) => {
                     void commitTabRename(z, e.currentTarget.value);
                   }}
-                  className="w-24 px-2 py-0.5 rounded-md border border-blue-500 dark:border-cyan-400 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-mono text-[11px] font-semibold focus:outline-none focus:ring-2 focus:ring-blue-400/50 shrink-0"
+                  className="w-24 px-2 py-0.5 rounded-md border border-blue-500 dark:border-cyan-400 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans text-[11px] font-semibold focus:outline-none focus:ring-2 focus:ring-blue-400/50 shrink-0"
                 />
               );
             }
@@ -1833,8 +1944,10 @@ export function CanvasGrid2D() {
                   e.stopPropagation();
                   startTabRename(z);
                 }}
-                title={`${t.renameSheetHint} (Z=${z})`}
-                className={`px-2.5 py-0.5 rounded-md border font-mono text-[11px] font-semibold shrink-0 flex items-center gap-1 transition ${
+                title={isStandard ? t.renameSheetHintFriendly : `${t.renameSheetHint} (Z=${z})`}
+                className={`px-2.5 py-0.5 rounded-md border text-[11px] font-semibold shrink-0 flex items-center gap-1 transition ${
+                  isStandard ? 'font-sans' : 'font-mono'
+                } ${
                   active
                     ? 'bg-blue-600 dark:bg-cyan-600 text-white border-blue-600 dark:border-cyan-400'
                     : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-blue-50 dark:hover:bg-cyan-500/20 hover:text-blue-700 dark:hover:text-cyan-200'
@@ -1849,7 +1962,7 @@ export function CanvasGrid2D() {
                       e.stopPropagation();
                       startTabRename(z);
                     }}
-                    title={t.renameSheetHint}
+                    title={isStandard ? t.renameSheetHintFriendly : t.renameSheetHint}
                     className="opacity-75 hover:opacity-100 p-0.5 rounded hover:bg-blue-500/40"
                   >
                     <Pencil className="w-2.5 h-2.5" />
@@ -1860,7 +1973,11 @@ export function CanvasGrid2D() {
           })}
           <button
             type="button"
-            onClick={() => void expandDim({ addZSheet: true }).then(() => showToast(t.sheetAdded))}
+            onClick={() =>
+              void expandDim({ addZSheet: true }).then(() =>
+                showToast(isStandard ? t.sheetAddedFriendly : t.sheetAdded),
+              )
+            }
             className="px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-cyan-500/50 text-slate-500 dark:text-slate-300 hover:text-blue-700 dark:hover:text-cyan-300 shrink-0"
           >
             <Plus className="w-3 h-3" />
@@ -1868,74 +1985,144 @@ export function CanvasGrid2D() {
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          {(() => {
-            const st = getSheetStats(selectedSheetZ);
-            if (st.mean === null || st.max === null || st.min === null) return null;
-            return (
-              <span className="hidden lg:inline-flex items-center gap-2 text-slate-500 dark:text-slate-400 border-r border-slate-300 dark:border-slate-700 pr-2.5">
-                <span>{t.sheetMean}: <strong className="text-blue-700 dark:text-cyan-300">{st.mean.toFixed(1)}</strong></span>
-                <span>{t.sheetMax}: <strong className="text-amber-600 dark:text-amber-300">{st.max.toFixed(1)}</strong></span>
-                <span>{t.sheetMin}: <strong className="text-slate-700 dark:text-slate-200">{st.min.toFixed(1)}</strong></span>
+          {isStandard ? (
+            <>
+              {selectionSummary.numeric >= 2 && (
+                <span className="hidden md:inline-flex items-center gap-2.5 text-slate-600 dark:text-slate-300 border-r border-slate-300 dark:border-slate-700 pr-2.5 font-sans">
+                  <span>
+                    {t.selectionSum}:{' '}
+                    <strong className="font-mono text-blue-700 dark:text-cyan-300">
+                      {Number.isInteger(selectionSummary.sum) ? selectionSummary.sum : selectionSummary.sum.toFixed(2)}
+                    </strong>
+                  </span>
+                  {selectionSummary.avg !== null && (
+                    <span>
+                      {t.selectionAvg}:{' '}
+                      <strong className="font-mono text-emerald-700 dark:text-emerald-300">
+                        {selectionSummary.avg.toFixed(2)}
+                      </strong>
+                    </span>
+                  )}
+                </span>
+              )}
+              <span className="font-bold text-blue-700 dark:text-cyan-300">{selRect?.range || '--'}</span>
+              <span className="hidden xl:inline font-sans">
+                {t.cellsCount}: {selectionSummary.total}
               </span>
-            );
-          })()}
-          <span className="font-bold text-blue-700 dark:text-cyan-300">{selRect?.range || '--'}</span>
-          <span className="hidden xl:inline">
-            {t.cellsCount}: {selectionSummary.total}
-          </span>
-          <span className="hidden xl:inline">
-            {t.numericCount}: {selectionSummary.numeric}
-          </span>
-          <button
-            type="button"
-            onClick={() => void handlePlotSelection()}
-            className="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-cyan-500/20 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-cyan-500/40 text-blue-700 dark:text-cyan-300 font-sans font-medium flex items-center gap-1 shrink-0 transition"
-          >
-            <LineChart className="w-3 h-3" />
-            <span>{t.plotSelection}</span>
-          </button>
 
-          {/* Chart Presets Popover (8 curated Matplotlib templates) */}
-          <div className="relative shrink-0" onMouseDown={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              onClick={() => setChartPresetOpen((v) => !v)}
-              title={t.chartPresetsHint}
-              className={`px-2 py-1 rounded-lg border font-sans font-medium flex items-center gap-1 transition ${
-                chartPresetOpen
-                  ? 'bg-blue-600 dark:bg-cyan-600 text-white border-blue-600 dark:border-cyan-400'
-                  : 'bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-cyan-500/20 border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-cyan-500/40 text-slate-700 dark:text-slate-200'
-              }`}
-            >
-              <LayoutTemplate className="w-3 h-3" />
-              <span>{t.chartPresets}</span>
-              <ChevronDown className="w-3 h-3" />
-            </button>
-            {chartPresetOpen && (
-              <div className="absolute right-0 bottom-full mb-1.5 w-60 paper-panel rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xl py-1 z-50 font-sans">
-                <div className="px-3 py-1 border-b border-slate-200 dark:border-slate-700/70 text-[10px] text-slate-400">
-                  {t.chartPresetsHint} ({selRect?.range || 'A1:D4'})
-                </div>
-                <div className="max-h-72 overflow-y-auto py-0.5">
-                  {CHART_PRESETS.map((preset) => (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => void handlePlotPreset(preset)}
-                      className="w-full text-left px-3 py-1.5 hover:bg-blue-50 dark:hover:bg-slate-800 transition flex flex-col"
-                    >
-                      <span className="text-xs font-semibold text-slate-800 dark:text-cyan-300">
-                        {isZh ? preset.nameZh : preset.nameEn}
-                      </span>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                        {isZh ? preset.descZh : preset.descEn}
-                      </span>
-                    </button>
-                  ))}
-                </div>
+              {/* Standard Mode Friendly Chart Picker */}
+              <div className="relative shrink-0" onMouseDown={(e) => e.stopPropagation()}>
+                <button
+                  type="button"
+                  onClick={() => setChartPresetOpen((v) => !v)}
+                  className={`px-2.5 py-1 rounded-lg border font-sans font-medium flex items-center gap-1 transition ${
+                    chartPresetOpen
+                      ? 'bg-blue-600 dark:bg-cyan-600 text-white border-blue-600 dark:border-cyan-400'
+                      : 'bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-cyan-500/20 border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-cyan-500/40 text-blue-700 dark:text-cyan-300'
+                  }`}
+                >
+                  <BarChart3 className="w-3 h-3" />
+                  <span>{t.insertChart}</span>
+                  <ChevronDown className="w-3 h-3" />
+                </button>
+                {chartPresetOpen && (
+                  <div className="absolute right-0 bottom-full mb-1.5 w-60 paper-panel rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xl py-1 z-50 font-sans">
+                    <div className="px-3 py-1 border-b border-slate-200 dark:border-slate-700/70 text-[10px] text-slate-400">
+                      {t.dataRangeLabel}: {selRect?.range || 'A1:B6'}
+                    </div>
+                    <div className="py-0.5">
+                      {SIMPLE_CHART_TYPES.map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => void handlePlotSimpleChart(opt.id)}
+                          className="w-full text-left px-3 py-1.5 hover:bg-blue-50 dark:hover:bg-slate-800 transition flex flex-col"
+                        >
+                          <span className="text-xs font-semibold text-slate-800 dark:text-cyan-300">
+                            {isZh ? opt.nameZh : opt.nameEn}
+                          </span>
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                            {isZh ? opt.descZh : opt.descEn}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            </>
+          ) : (
+            <>
+              {(() => {
+                const st = getSheetStats(selectedSheetZ);
+                if (st.mean === null || st.max === null || st.min === null) return null;
+                return (
+                  <span className="hidden lg:inline-flex items-center gap-2 text-slate-500 dark:text-slate-400 border-r border-slate-300 dark:border-slate-700 pr-2.5">
+                    <span>{t.sheetMean}: <strong className="text-blue-700 dark:text-cyan-300">{st.mean.toFixed(1)}</strong></span>
+                    <span>{t.sheetMax}: <strong className="text-amber-600 dark:text-amber-300">{st.max.toFixed(1)}</strong></span>
+                    <span>{t.sheetMin}: <strong className="text-slate-700 dark:text-slate-200">{st.min.toFixed(1)}</strong></span>
+                  </span>
+                );
+              })()}
+              <span className="font-bold text-blue-700 dark:text-cyan-300">{selRect?.range || '--'}</span>
+              <span className="hidden xl:inline">
+                {t.cellsCount}: {selectionSummary.total}
+              </span>
+              <span className="hidden xl:inline">
+                {t.numericCount}: {selectionSummary.numeric}
+              </span>
+              <button
+                type="button"
+                onClick={() => void handlePlotSelection()}
+                className="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-cyan-500/20 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-cyan-500/40 text-blue-700 dark:text-cyan-300 font-sans font-medium flex items-center gap-1 shrink-0 transition"
+              >
+                <LineChart className="w-3 h-3" />
+                <span>{t.plotSelection}</span>
+              </button>
+
+              {/* Chart Presets Popover (8 curated Matplotlib templates) */}
+              <div className="relative shrink-0" onMouseDown={(e) => e.stopPropagation()}>
+                <button
+                  type="button"
+                  onClick={() => setChartPresetOpen((v) => !v)}
+                  title={t.chartPresetsHint}
+                  className={`px-2 py-1 rounded-lg border font-sans font-medium flex items-center gap-1 transition ${
+                    chartPresetOpen
+                      ? 'bg-blue-600 dark:bg-cyan-600 text-white border-blue-600 dark:border-cyan-400'
+                      : 'bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-cyan-500/20 border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-cyan-500/40 text-slate-700 dark:text-slate-200'
+                  }`}
+                >
+                  <LayoutTemplate className="w-3 h-3" />
+                  <span>{t.chartPresets}</span>
+                  <ChevronDown className="w-3 h-3" />
+                </button>
+                {chartPresetOpen && (
+                  <div className="absolute right-0 bottom-full mb-1.5 w-60 paper-panel rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xl py-1 z-50 font-sans">
+                    <div className="px-3 py-1 border-b border-slate-200 dark:border-slate-700/70 text-[10px] text-slate-400">
+                      {t.chartPresetsHint} ({selRect?.range || 'A1:D4'})
+                    </div>
+                    <div className="max-h-72 overflow-y-auto py-0.5">
+                      {CHART_PRESETS.map((preset) => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          onClick={() => void handlePlotPreset(preset)}
+                          className="w-full text-left px-3 py-1.5 hover:bg-blue-50 dark:hover:bg-slate-800 transition flex flex-col"
+                        >
+                          <span className="text-xs font-semibold text-slate-800 dark:text-cyan-300">
+                            {isZh ? preset.nameZh : preset.nameEn}
+                          </span>
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                            {isZh ? preset.descZh : preset.descEn}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
         </div>
       </div>
 

@@ -41,6 +41,8 @@ export interface MacroBuildContext {
   spriteH: number;
   anisotropy: number;
   silhouetteCount: number;
+  hasActiveSearch?: boolean;
+  countSearchMatchesInSubspace?: (fixedMap: Record<number, number>) => number;
 }
 
 function formatAxisCoord(axes: AxisDef[], dimIdx: number, oneBasedVal: number): string {
@@ -88,6 +90,11 @@ export function buildMacroDrawerLayer(macroGroup: THREE.Group, ctx: MacroBuildCo
         const stats = ctx.getSubspaceStats(subFixed);
         const hasData = count > 0;
         const statVal = ctx.macroStat === 'max' ? stats.max : stats.mean;
+        const searchMatches =
+          ctx.hasActiveSearch && ctx.countSearchMatchesInSubspace
+            ? ctx.countSearchMatchesInSubspace(subFixed)
+            : 0;
+        const isSearchHit = searchMatches > 0;
         // Strict structure/rendering decoupling: never auto-color 4D+ macro drawers unless Heatmap is explicitly enabled
         const useHeatColor = hasData && ctx.heatmapEnabled && statVal !== null;
 
@@ -99,12 +106,17 @@ export function buildMacroDrawerLayer(macroGroup: THREE.Group, ctx: MacroBuildCo
         );
 
         let baseColorHex = hasData ? (ctx.isDark ? 0x22d3ee : 0xffffff) : ctx.isDark ? 0x1e293b : 0xf1f5f9;
-        if (useHeatColor && statVal !== null) {
+        if (isSearchHit) {
+          baseColorHex = 0xf59e0b;
+        } else if (useHeatColor && statVal !== null) {
           const rgb = valueToRGB(statVal, ctx.colormap, ctx.dataMin, ctx.dataMax);
           baseColorHex = new THREE.Color(rgb.rf, rgb.gf, rgb.bf).getHex();
         }
 
-        const baseOpacity = useHeatColor ? 0.28 : hasData ? (ctx.isDark ? 0.22 : 0.68) : ctx.isDark ? 0.08 : 0.25;
+        let baseOpacity = useHeatColor ? 0.28 : hasData ? (ctx.isDark ? 0.22 : 0.68) : ctx.isDark ? 0.08 : 0.25;
+        if (ctx.hasActiveSearch) {
+          baseOpacity = isSearchHit ? 0.34 : baseOpacity * 0.35;
+        }
         // Lightweight iGPU shader (Lambert or Basic instead of heavy PBR MeshPhysicalMaterial)
         const boxMat = useBasicFastMat
           ? new THREE.MeshBasicMaterial({
@@ -125,7 +137,7 @@ export function buildMacroDrawerLayer(macroGroup: THREE.Group, ctx: MacroBuildCo
         const parts = [formatAxisCoord(ctx.axes, d0, i0)];
         if (ext1 > 1) parts.push(formatAxisCoord(ctx.axes, d1, i1));
         if (ext2 > 1) parts.push(formatAxisCoord(ctx.axes, d2, i2));
-        const labelText = parts.join(' | ');
+        const labelText = isSearchHit ? `${parts.join(' | ')} (★${searchMatches})` : parts.join(' | ');
 
         boxMesh.userData = {
           type: 'macroDrawer',
@@ -143,19 +155,22 @@ export function buildMacroDrawerLayer(macroGroup: THREE.Group, ctx: MacroBuildCo
         };
         dGroup.add(boxMesh);
 
-        const wireColor = useHeatColor
-          ? baseColorHex
-          : hasData
-            ? ctx.isDark
-              ? 0x38bdf8
-              : 0x1e293b
-            : ctx.isDark
-              ? 0x334155
-              : 0x94a3b8;
+        const wireColor = isSearchHit
+          ? 0xfbbf24
+          : useHeatColor
+            ? baseColorHex
+            : hasData
+              ? ctx.isDark
+                ? 0x38bdf8
+                : 0x1e293b
+              : ctx.isDark
+                ? 0x334155
+                : 0x94a3b8;
+        const wireOpacity = ctx.hasActiveSearch && !isSearchHit ? 0.28 : 0.9;
         const wireMesh = hasData
           ? new THREE.LineSegments(
               sharedEdgesGeo,
-              new THREE.LineBasicMaterial({ color: wireColor, transparent: true, opacity: 0.85 }),
+              new THREE.LineBasicMaterial({ color: wireColor, transparent: true, opacity: wireOpacity }),
             )
           : new THREE.LineSegments(
               sharedEdgesGeo.clone(),

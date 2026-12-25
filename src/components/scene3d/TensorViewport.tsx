@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { getTranslations } from '../../i18n/translations';
 import { useWorkbookStore } from '../../store/useWorkbookStore';
 import { getGraphicsProfile, useWorkspaceStore } from '../../store/useWorkspaceStore';
-import { getSheetHeaderLabel, getSheetTabLabel } from '../../types/tensor';
+import { canonicalKey, getSheetHeaderLabel, getSheetTabLabel, isFormulaKind } from '../../types/tensor';
 import {
   buildActiveDrawerLayer,
   renderTabCanvas,
@@ -23,7 +23,7 @@ type WorkbookStoreState = ReturnType<typeof useWorkbookStore.getState>;
 function checkSheetHasDirty(st: WorkbookStoreState, z: number): boolean {
   const fixed = st.getFixedOuterMap();
   for (const c of st.cellsMap.values()) {
-    if (c.kind === 'py_formula' && c.dirty && c.pos[2] === z) {
+    if (isFormulaKind(c.kind) && c.dirty && c.pos[2] === z) {
       let match = true;
       for (const [dStr, req] of Object.entries(fixed)) {
         if ((c.pos[Number(dStr)] ?? 1) !== req) {
@@ -109,6 +109,8 @@ export function TensorViewport() {
   const gridFont = useWorkspaceStore((s) => s.gridFont);
   const theme = useWorkspaceStore((s) => s.theme);
   const graphicsQuality = useWorkspaceStore((s) => s.graphicsQuality);
+  const searchHighlightKeys = useWorkspaceStore((s) => s.searchHighlightKeys);
+  const searchHighlightEnabled = useWorkspaceStore((s) => s.searchHighlightEnabled);
 
   const profile = getGraphicsProfile(graphicsQuality);
   const antialias = profile.antialias;
@@ -708,6 +710,26 @@ export function TensorViewport() {
     const p = getGraphicsProfile(graphicsQuality);
 
     const t3d = getTranslations(locale, languagePacks);
+    const hasActiveSearch = searchHighlightEnabled && searchHighlightKeys.size > 0;
+    const countSearchMatchesInSubspace = (fixedMap: Record<number, number>): number => {
+      if (!hasActiveSearch) return 0;
+      const entries = Object.entries(fixedMap).map(([k, v]) => [Number(k), v] as const);
+      let hits = 0;
+      for (const key of searchHighlightKeys) {
+        const cell = st.cellsMap.get(key);
+        if (!cell) continue;
+        let ok = true;
+        for (const [d, req] of entries) {
+          if ((cell.pos[d] ?? 1) !== req) {
+            ok = false;
+            break;
+          }
+        }
+        if (ok) hits++;
+      }
+      return hits;
+    };
+
     macroInteractablesRef.current = buildMacroDrawerLayer(macroGroup, {
       layer: curLayer,
       axes: st.axes,
@@ -727,6 +749,8 @@ export function TensorViewport() {
       spriteH: p.spriteH,
       anisotropy: p.anisotropy,
       silhouetteCount: p.macroSilhouettes,
+      hasActiveSearch,
+      countSearchMatchesInSubspace,
     });
     updateMacroHoverVisuals(macroInteractablesRef.current, hoveredMacroIdxRef.current);
 
@@ -741,6 +765,10 @@ export function TensorViewport() {
     const gridY = st.getDimExtent(1);
     const zCount = st.getDimExtent(2);
     const getCellAt = (x: number, y: number, z: number) => st.getCell(st.buildFullPos(x, y, z));
+    const isCellMatched = (x: number, y: number, z: number) =>
+      hasActiveSearch && searchHighlightKeys.has(canonicalKey(st.buildFullPos(x, y, z)));
+    const curFixedOuter = st.getFixedOuterMap();
+    const sheetMatchCount = (z: number) => countSearchMatchesInSubspace({ ...curFixedOuter, 2: z });
 
     folderGroup.visible = !st.voxelEnabled;
     sheetObjectsRef.current = buildActiveDrawerLayer(
@@ -766,6 +794,9 @@ export function TensorViewport() {
         sheetTexH: p.sheetTexH,
         anisotropy: p.anisotropy,
         fontFamily: gridFont,
+        hasActiveSearch,
+        isCellMatched,
+        sheetMatchCount,
       },
       (z) => checkSheetHasDirty(st, z),
     );
@@ -802,6 +833,8 @@ export function TensorViewport() {
       axes: st.axes,
       anisotropy: p.anisotropy,
       fontFamily: gridFont,
+      hasActiveSearch,
+      isCellMatched,
     });
 
     invalidateRef.current();
@@ -830,6 +863,8 @@ export function TensorViewport() {
     locale,
     languagePacks,
     gridFont,
+    searchHighlightKeys,
+    searchHighlightEnabled,
   ]);
 
   useEffect(() => {

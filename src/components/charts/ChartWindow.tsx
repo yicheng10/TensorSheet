@@ -11,17 +11,23 @@ import {
   Pin,
   PinOff,
   RefreshCw,
+  SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
 import { useT } from '../../i18n/translations';
 import { useWorkbookStore } from '../../store/useWorkbookStore';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
-import type { ChartData } from '../../types/tensor';
+import { getSheetTabLabel, type ChartData } from '../../types/tensor';
 import {
   CHART_PRESETS,
+  SIMPLE_CHART_TYPES,
   assignRangeVarInCode,
+  buildSimpleChartCode,
   extractFirstRangeFromCode,
+  parseSimpleChartConfig,
   type ChartPreset,
+  type SimpleChartConfig,
+  type SimpleChartType,
 } from './chartPresets';
 
 interface ChartWindowProps {
@@ -31,17 +37,33 @@ interface ChartWindowProps {
 
 export function ChartWindow({ chart, docked = false }: ChartWindowProps) {
   const t = useT();
-  const [showCode, setShowCode] = useState(!chart.imageData);
+  const workspaceMode = useWorkspaceStore((s) => s.workspaceMode);
+  const isStandard = workspaceMode === 'standard';
+
+  const parsedSimple = parseSimpleChartConfig(chart.code);
+  const [showCode, setShowCode] = useState(!isStandard && !chart.imageData);
+  const [showSimpleSettings, setShowSimpleSettings] = useState(false);
   const [codeDraft, setCodeDraft] = useState(chart.code);
   const [titleDraft, setTitleDraft] = useState(chart.title);
+  const [simpleDraft, setSimpleDraft] = useState<SimpleChartConfig>(
+    parsedSimple ?? {
+      type: 'bar',
+      range: extractFirstRangeFromCode(chart.code) || 'A1:B6',
+      title: chart.title,
+      xLabel: '',
+      yLabel: '',
+    },
+  );
   const [isRendering, setIsRendering] = useState(false);
   const [presetMenuOpen, setPresetMenuOpen] = useState(false);
   const [codeRatio, setCodeRatio] = useState(0.44);
-  const [pickVarMode, setPickVarMode] = useState<'cursor' | 'x' | 'y' | 'data' | null>(null);
+  const [pickVarMode, setPickVarMode] = useState<'cursor' | 'x' | 'y' | 'data' | 'simple' | null>(null);
   const codeRef = useRef<HTMLTextAreaElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const codeDraftRef = useRef(chart.code);
+  const simpleDraftRef = useRef(simpleDraft);
 
+  const axes = useWorkbookStore((s) => s.axes);
   const updateChart = useWorkbookStore((s) => s.updateChart);
   const renderChart = useWorkbookStore((s) => s.renderChart);
   const deleteChart = useWorkbookStore((s) => s.deleteChart);
@@ -57,10 +79,28 @@ export function ChartWindow({ chart, docked = false }: ChartWindowProps) {
 
   const isZh = locale === 'zh-TW';
   codeDraftRef.current = codeDraft;
+  simpleDraftRef.current = simpleDraft;
 
   const hasXVar = /^[ \t]*x[ \t]*=/m.test(codeDraft);
   const hasYVar = /^[ \t]*y[ \t]*=/m.test(codeDraft);
   const hasDataVar = /^[ \t]*data[ \t]*=/m.test(codeDraft);
+
+  const applySimpleConfig = async (nextCfg: SimpleChartConfig) => {
+    const nextCode = buildSimpleChartCode(nextCfg);
+    const nextTitle = nextCfg.title.trim() || chart.title;
+    setSimpleDraft(nextCfg);
+    simpleDraftRef.current = nextCfg;
+    setTitleDraft(nextTitle);
+    setCodeDraft(nextCode);
+    codeDraftRef.current = nextCode;
+    void updateChart(chart.id, { title: nextTitle });
+    setIsRendering(true);
+    try {
+      await renderChart(chart.id, { code: nextCode, format: 'png', dpi: 150 });
+    } finally {
+      setIsRendering(false);
+    }
+  };
 
   const applyChartPreset = async (preset: ChartPreset) => {
     setPresetMenuOpen(false);
@@ -83,8 +123,16 @@ export function ChartWindow({ chart, docked = false }: ChartWindowProps) {
   useEffect(() => {
     setCodeDraft(chart.code);
     codeDraftRef.current = chart.code;
+    const nextParsed = parseSimpleChartConfig(chart.code);
+    if (nextParsed) {
+      setSimpleDraft(nextParsed);
+      simpleDraftRef.current = nextParsed;
+    }
   }, [chart.code]);
   useEffect(() => setTitleDraft(chart.title), [chart.title]);
+  useEffect(() => {
+    if (isStandard) setShowCode(false);
+  }, [isStandard]);
 
   const zIndex = activeChartZMap[chart.id] ?? 50;
   const isPickingThis = pickTarget?.kind === 'chart' && pickTarget.chartId === chart.id;
@@ -153,6 +201,22 @@ export function ChartWindow({ chart, docked = false }: ChartWindowProps) {
     });
     setActiveHighlightCode(codeDraftRef.current);
     showToast(`${targetVar.toUpperCase()}: ${t.pickHintChart}`);
+  };
+
+  const startPickSimpleRange = () => {
+    if (isPickingThis && pickVarMode === 'simple') {
+      setPickTarget(null);
+      setPickVarMode(null);
+      return;
+    }
+    setPickVarMode('simple');
+    setPickTarget({ kind: 'chart', chartId: chart.id }, (rangeStr: string) => {
+      const nextCfg: SimpleChartConfig = { ...simpleDraftRef.current, range: rangeStr };
+      setPickTarget(null);
+      setPickVarMode(null);
+      void applySimpleConfig(nextCfg);
+    });
+    showToast(t.pickHintChartStandard);
   };
 
   const onCodeSplitDragStart = (e: React.MouseEvent) => {
@@ -252,9 +316,13 @@ export function ChartWindow({ chart, docked = false }: ChartWindowProps) {
     window.addEventListener('mouseup', onUp);
   };
 
-  const contextLabel = chart.contextDrawer.length
-    ? `${chart.contextDrawer.map((v, i) => `D${i + 4}=${v}`).join(',')}, Z=${chart.contextSheetZ}`
-    : `Z=${chart.contextSheetZ}`;
+  const contextLabel = isStandard
+    ? getSheetTabLabel(axes, chart.contextSheetZ, t.sheetDefaultName(chart.contextSheetZ))
+    : chart.contextDrawer.length
+      ? `${chart.contextDrawer.map((v, i) => `D${i + 4}=${v}`).join(',')}, Z=${chart.contextSheetZ}`
+      : `Z=${chart.contextSheetZ}`;
+
+  const isSimpleChart = parsedSimple !== null;
 
   return (
     <div
@@ -282,11 +350,20 @@ export function ChartWindow({ chart, docked = false }: ChartWindowProps) {
             onMouseDown={(e) => e.stopPropagation()}
             onChange={(e) => setTitleDraft(e.target.value)}
             onBlur={() => {
-              if (titleDraft.trim() && titleDraft !== chart.title) void updateChart(chart.id, { title: titleDraft.trim() });
+              const trimmed = titleDraft.trim();
+              if (trimmed && trimmed !== chart.title) {
+                if (isStandard && isSimpleChart) {
+                  void applySimpleConfig({ ...simpleDraftRef.current, title: trimmed });
+                } else {
+                  void updateChart(chart.id, { title: trimmed });
+                }
+              }
             }}
             className="text-xs font-semibold text-slate-800 dark:text-slate-100 bg-transparent border-none focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:ring-1 focus:ring-blue-400 dark:focus:ring-cyan-400 rounded px-1 min-w-0 truncate"
           />
-          <span className="px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 font-mono text-[10px] text-slate-600 dark:text-cyan-300 shrink-0">{contextLabel}</span>
+          <span className={`px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800 text-[10px] text-slate-600 dark:text-cyan-300 shrink-0 ${isStandard ? 'font-sans' : 'font-mono'}`}>
+            {contextLabel}
+          </span>
         </div>
         <div className="flex items-center gap-1 shrink-0" onMouseDown={(e) => e.stopPropagation()}>
           <button
@@ -297,13 +374,29 @@ export function ChartWindow({ chart, docked = false }: ChartWindowProps) {
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRendering ? 'animate-spin' : ''}`} />
           </button>
-          <button
-            type="button"
-            onClick={() => setShowCode((v) => !v)}
-            className={`p-1 rounded-lg border transition ${showCode ? 'bg-blue-50 text-blue-700 border-blue-300' : 'bg-white text-slate-600 border-slate-200 hover:text-blue-700'}`}
-          >
-            <Code2 className="w-3.5 h-3.5" />
-          </button>
+          {isStandard ? (
+            <button
+              type="button"
+              onClick={() => setShowSimpleSettings((v) => !v)}
+              title={t.chartSettings}
+              className={`px-2 py-1 rounded-lg border text-[11px] font-medium flex items-center gap-1 transition ${
+                showSimpleSettings
+                  ? 'bg-blue-50 text-blue-700 border-blue-300'
+                  : 'bg-white text-slate-600 border-slate-200 hover:text-blue-700'
+              }`}
+            >
+              <SlidersHorizontal className="w-3 h-3" />
+              <span className="hidden sm:inline">{t.chartSettings}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowCode((v) => !v)}
+              className={`p-1 rounded-lg border transition ${showCode ? 'bg-blue-50 text-blue-700 border-blue-300' : 'bg-white text-slate-600 border-slate-200 hover:text-blue-700'}`}
+            >
+              <Code2 className="w-3.5 h-3.5" />
+            </button>
+          )}
           {!docked && (
             <button
               type="button"
@@ -327,6 +420,7 @@ export function ChartWindow({ chart, docked = false }: ChartWindowProps) {
           <button
             type="button"
             onClick={handleExport}
+            title={t.downloadPng}
             className="p-1 rounded-lg bg-white text-slate-600 border border-slate-200 hover:text-blue-700 transition"
           >
             <Download className="w-3.5 h-3.5" />
@@ -385,7 +479,113 @@ export function ChartWindow({ chart, docked = false }: ChartWindowProps) {
           )}
         </div>
 
-        {showCode && (
+        {/* Standard Mode: Zero-Code Friendly Chart Settings Drawer */}
+        {isStandard && showSimpleSettings && (
+          <div className="shrink-0 border-t border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-900/90 p-3 text-xs space-y-2.5">
+            {isSimpleChart ? (
+              <>
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="space-y-1">
+                    <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                      {t.chartTypeLabel}
+                    </span>
+                    <select
+                      value={simpleDraft.type}
+                      onChange={(e) => {
+                        const nextType = e.target.value as SimpleChartType;
+                        void applySimpleConfig({ ...simpleDraft, type: nextType });
+                      }}
+                      className="w-full px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs"
+                    >
+                      {SIMPLE_CHART_TYPES.map((opt) => (
+                        <option key={opt.id} value={opt.id}>
+                          {isZh ? opt.nameZh : opt.nameEn}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                      {t.dataRangeLabel}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <input
+                        type="text"
+                        value={simpleDraft.range}
+                        onChange={(e) => setSimpleDraft({ ...simpleDraft, range: e.target.value })}
+                        className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-xs text-slate-800 dark:text-slate-100"
+                      />
+                      <button
+                        type="button"
+                        onClick={startPickSimpleRange}
+                        className={`px-2 py-1 rounded-lg border text-[11px] font-medium flex items-center gap-1 shrink-0 transition ${
+                          isPickingThis && pickVarMode === 'simple'
+                            ? 'bg-amber-500 text-white border-amber-500'
+                            : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-400'
+                        }`}
+                      >
+                        <Crosshair className="w-3 h-3" />
+                        <span>{isPickingThis && pickVarMode === 'simple' ? t.picking : t.selectDataRange}</span>
+                      </button>
+                    </div>
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  <label className="space-y-1">
+                    <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                      {t.chartTitleField}
+                    </span>
+                    <input
+                      type="text"
+                      value={simpleDraft.title}
+                      onChange={(e) => setSimpleDraft({ ...simpleDraft, title: e.target.value })}
+                      className="w-full px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-100"
+                    />
+                  </label>
+                  <label className={`space-y-1 ${simpleDraft.type === 'pie' ? 'opacity-40 pointer-events-none' : ''}`}>
+                    <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                      {t.xAxisLabel}
+                    </span>
+                    <input
+                      type="text"
+                      value={simpleDraft.xLabel}
+                      onChange={(e) => setSimpleDraft({ ...simpleDraft, xLabel: e.target.value })}
+                      className="w-full px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-100"
+                    />
+                  </label>
+                  <label className={`space-y-1 ${simpleDraft.type === 'pie' ? 'opacity-40 pointer-events-none' : ''}`}>
+                    <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                      {t.yAxisLabel}
+                    </span>
+                    <input
+                      type="text"
+                      value={simpleDraft.yLabel}
+                      onChange={(e) => setSimpleDraft({ ...simpleDraft, yLabel: e.target.value })}
+                      className="w-full px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-100"
+                    />
+                  </label>
+                </div>
+
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    disabled={isRendering}
+                    onClick={() => void applySimpleConfig(simpleDraft)}
+                    className="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition disabled:opacity-50"
+                  >
+                    {t.updateChart}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">{t.customChartNotice}</p>
+            )}
+          </div>
+        )}
+
+        {/* Pro Mode: Full Matplotlib Python Script Editor */}
+        {!isStandard && showCode && (
           <>
             {/* Draggable horizontal splitter to adjust chart vs. Python code ratio */}
             <div

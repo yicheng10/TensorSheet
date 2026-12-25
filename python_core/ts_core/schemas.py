@@ -72,7 +72,7 @@ class ArrayPreview(BaseModel):
 
 class CellData(BaseModel):
     pos: list[int]
-    kind: Literal["value", "py_formula"] = "value"
+    kind: Literal["value", "py_formula", "excel_formula"] = "value"
     raw: Any = None
     cachedValue: Any = None
     cachedType: Literal["scalar", "array", "dataframe", "error"] | None = None
@@ -150,7 +150,7 @@ class WorkbookState(BaseModel):
 class CellWriteOp(BaseModel):
     pos: list[int]
     raw: Any = None
-    kind: Literal["value", "py_formula"] | None = None
+    kind: Literal["value", "py_formula", "excel_formula"] | None = None
     spill: bool | None = None
 
 

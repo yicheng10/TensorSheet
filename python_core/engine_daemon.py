@@ -58,7 +58,7 @@ def _apply_spill(
             tkey = canonical_key(target_pos)
             existing = store.cells.get(tkey)
             if existing is not None and existing.spilledFrom != owner_key and (
-                existing.raw is not None or existing.kind == "py_formula"
+                existing.raw is not None or existing.kind in ("py_formula", "excel_formula")
             ):
                 conflicts.append({"ownerKey": owner_key, "targetPos": target_pos, "targetKey": tkey})
                 continue
@@ -454,16 +454,20 @@ class EngineDaemon:
             for pos in positions:
                 k = canonical_key(pos)
                 c = self.store.cells.get(k)
-                if c and c.kind == "py_formula" and (force or scope == "single" or c.dirty):
+                if c and c.kind in ("py_formula", "excel_formula") and (force or scope == "single" or c.dirty):
                     target_keys.add(k)
         elif scope == "sheet":
             req_scope = canonical_scope([ctx_z, *ctx_drawer])
             for k, c in self.store.cells.items():
-                if c.kind == "py_formula" and canonical_scope(c.pos[2:]) == req_scope and (force or c.dirty):
+                if (
+                    c.kind in ("py_formula", "excel_formula")
+                    and canonical_scope(c.pos[2:]) == req_scope
+                    and (force or c.dirty)
+                ):
                     target_keys.add(k)
         elif scope == "workbook":
             for k, c in self.store.cells.items():
-                if c.kind == "py_formula" and (force or c.dirty):
+                if c.kind in ("py_formula", "excel_formula") and (force or c.dirty):
                     target_keys.add(k)
 
         ordered_keys, cycle_keys = topological_sort_cells(self.store, target_keys)
@@ -501,13 +505,14 @@ class EngineDaemon:
 
         for key in ordered_keys:
             cell = self.store.cells.get(key)
-            if not cell or cell.kind != "py_formula":
+            if not cell or cell.kind not in ("py_formula", "excel_formula"):
                 continue
             current_step += 1
             self._emit_kernel({"type": "progress", "taskId": key, "current": current_step, "total": total_steps})
             snapshot = self.store.snapshot_for_worker()
             res = await self.worker.execute({
                 "cmd": "eval_cell",
+                "formulaKind": cell.kind,
                 "code": str(cell.raw),
                 "snapshot": snapshot,
                 "contextSheetZ": cell.pos[2],
@@ -543,9 +548,11 @@ class EngineDaemon:
                     self.store.clear_spilled_from(key)
             else:
                 cell.cachedType = "error"
-                cell.cachedValue = "#PY_ERR"
+                cell.cachedValue = res.get("cachedValue") or (
+                    "#FORMULA_ERR" if cell.kind == "excel_formula" else "#PY_ERR"
+                )
                 cell.cachedPreview = None
-                cell.lastError = res.get("error", "Python evaluation error")
+                cell.lastError = res.get("error", "Formula evaluation error")
                 cell.dirty = False
                 updated_cells_map[key] = cell
                 errors[key] = cell.lastError

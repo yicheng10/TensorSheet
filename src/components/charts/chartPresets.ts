@@ -317,6 +317,203 @@ export const CHART_PRESETS: ChartPreset[] = [
   },
 ];
 
+export type SimpleChartType = 'bar' | 'barh' | 'line' | 'pie';
+
+export interface SimpleChartConfig {
+  type: SimpleChartType;
+  range: string;
+  title: string;
+  xLabel: string;
+  yLabel: string;
+}
+
+export interface SimpleChartTypeOption {
+  id: SimpleChartType;
+  nameEn: string;
+  nameZh: string;
+  descEn: string;
+  descZh: string;
+}
+
+export const SIMPLE_CHART_TYPES: SimpleChartTypeOption[] = [
+  {
+    id: 'bar',
+    nameEn: 'Bar Chart',
+    nameZh: '長條圖',
+    descEn: 'Compare categories or scores side by side',
+    descZh: '比較各項目或成績高低（支援文字名稱＋數值）',
+  },
+  {
+    id: 'barh',
+    nameEn: 'Horizontal Bar',
+    nameZh: '橫條圖',
+    descEn: 'Great for long category or student names',
+    descZh: '適合項目名稱或姓名較長的橫向排名比較',
+  },
+  {
+    id: 'line',
+    nameEn: 'Line Chart',
+    nameZh: '折線圖',
+    descEn: 'Track changes across weeks, months, or exams',
+    descZh: '追蹤各月份、各次段考或時間趨勢變化',
+  },
+  {
+    id: 'pie',
+    nameEn: 'Pie Chart',
+    nameZh: '圓餅圖',
+    descEn: 'Show percentage share of each category',
+    descZh: '呈現各項目費用或人數佔比百分比',
+  },
+];
+
+const SIMPLE_CHART_HEADER = '# @ts-simple-chart:';
+
+function pyStr(s: string): string {
+  return JSON.stringify(s);
+}
+
+/**
+ * Generate a clean, label-aware Matplotlib script for Standard Mode users.
+ * Automatically handles 2-column (Label + Value), single-column, and header rows!
+ */
+export function buildSimpleChartCode(cfg: SimpleChartConfig): string {
+  const metaJson = JSON.stringify({
+    type: cfg.type,
+    range: cfg.range,
+    title: cfg.title,
+    xLabel: cfg.xLabel,
+    yLabel: cfg.yLabel,
+  });
+  const rng = cfg.range.trim();
+  const titleLit = pyStr(cfg.title || '');
+  const xLit = pyStr(cfg.xLabel || '');
+  const yLit = pyStr(cfg.yLabel || '');
+
+  const commonExtract =
+    `${SIMPLE_CHART_HEADER} ${metaJson}\n` +
+    `raw_data = r(${pyStr(rng)}, dtype=object)\n` +
+    `fig, ax = plt.subplots(figsize=(5.6, 3.6), dpi=150)\n` +
+    `def _to_num(v):\n` +
+    `    try:\n` +
+    `        if v is None or isinstance(v, bool): return None\n` +
+    `        f = float(v)\n` +
+    `        return f if np.isfinite(f) else None\n` +
+    `    except Exception:\n` +
+    `        return None\n` +
+    `arr = np.asarray(raw_data, dtype=object)\n` +
+    `if arr.ndim == 0:\n` +
+    `    arr = arr.reshape(1, 1)\n` +
+    `elif arr.ndim == 1:\n` +
+    `    arr = arr.reshape(-1, 1)\n` +
+    `labels, vals = [], []\n` +
+    `auto_x, auto_y = ${xLit}, ${yLit}\n` +
+    `if arr.shape[1] >= 2:\n` +
+    `    start_r = 0\n` +
+    `    if arr.shape[0] >= 2 and _to_num(arr[0, 1]) is None:\n` +
+    `        if not auto_x and arr[0, 0] is not None: auto_x = str(arr[0, 0])\n` +
+    `        if not auto_y and arr[0, 1] is not None: auto_y = str(arr[0, 1])\n` +
+    `        start_r = 1\n` +
+    `    for row in arr[start_r:]:\n` +
+    `        num = _to_num(row[1])\n` +
+    `        if num is not None:\n` +
+    `            lbl = str(row[0]).strip() if row[0] is not None and str(row[0]).strip() else str(len(labels) + 1)\n` +
+    `            labels.append(lbl)\n` +
+    `            vals.append(num)\n` +
+    `else:\n` +
+    `    flat_items = arr.ravel().tolist()\n` +
+    `    start_i = 1 if (len(flat_items) >= 2 and _to_num(flat_items[0]) is None) else 0\n` +
+    `    if start_i == 1 and not auto_y and flat_items[0] is not None: auto_y = str(flat_items[0])\n` +
+    `    for item in flat_items[start_i:]:\n` +
+    `        num = _to_num(item)\n` +
+    `        if num is not None:\n` +
+    `            labels.append(str(len(labels) + 1))\n` +
+    `            vals.append(num)\n` +
+    `if not vals:\n` +
+    `    ax.text(0.5, 0.5, 'No numeric data in selected range', ha='center', va='center')\n` +
+    `    ax.set_axis_off()\n` +
+    `else:\n`;
+
+  if (cfg.type === 'pie') {
+    return (
+      commonExtract +
+      `    pos_pairs = [(l, v) for l, v in zip(labels, vals) if v > 0]\n` +
+      `    if not pos_pairs:\n` +
+      `        ax.text(0.5, 0.5, 'Pie chart requires positive values', ha='center', va='center')\n` +
+      `        ax.set_axis_off()\n` +
+      `    else:\n` +
+      `        pl, pv = zip(*pos_pairs)\n` +
+      `        ax.pie(pv, labels=pl, autopct='%1.1f%%', startangle=90)\n` +
+      `        ax.axis('equal')\n` +
+      `        if ${titleLit}: ax.set_title(${titleLit})\n` +
+      `fig`
+    );
+  }
+
+  if (cfg.type === 'barh') {
+    return (
+      commonExtract +
+      `    y_pos = np.arange(len(vals))\n` +
+      `    ax.barh(y_pos, vals, color='#2563eb', alpha=0.88)\n` +
+      `    ax.set_yticks(y_pos)\n` +
+      `    ax.set_yticklabels(labels)\n` +
+      `    ax.invert_yaxis()\n` +
+      `    if auto_y: ax.set_xlabel(auto_y)\n` +
+      `    if auto_x: ax.set_ylabel(auto_x)\n` +
+      `    if ${titleLit}: ax.set_title(${titleLit})\n` +
+      `    ax.grid(True, axis='x', alpha=0.3)\n` +
+      `fig`
+    );
+  }
+
+  if (cfg.type === 'line') {
+    return (
+      commonExtract +
+      `    x_pos = np.arange(len(vals))\n` +
+      `    ax.plot(x_pos, vals, marker='o', linewidth=2.2, color='#2563eb')\n` +
+      `    ax.set_xticks(x_pos)\n` +
+      `    ax.set_xticklabels(labels, rotation=25 if len(labels) > 6 else 0)\n` +
+      `    if auto_x: ax.set_xlabel(auto_x)\n` +
+      `    if auto_y: ax.set_ylabel(auto_y)\n` +
+      `    if ${titleLit}: ax.set_title(${titleLit})\n` +
+      `    ax.grid(True, alpha=0.3)\n` +
+      `fig`
+    );
+  }
+
+  // Default: bar
+  return (
+    commonExtract +
+    `    x_pos = np.arange(len(vals))\n` +
+    `    ax.bar(x_pos, vals, width=0.62, color='#2563eb', alpha=0.88)\n` +
+    `    ax.set_xticks(x_pos)\n` +
+    `    ax.set_xticklabels(labels, rotation=25 if len(labels) > 6 else 0)\n` +
+    `    if auto_x: ax.set_xlabel(auto_x)\n` +
+    `    if auto_y: ax.set_ylabel(auto_y)\n` +
+    `    if ${titleLit}: ax.set_title(${titleLit})\n` +
+    `    ax.grid(True, axis='y', alpha=0.3)\n` +
+    `fig`
+  );
+}
+
+export function parseSimpleChartConfig(code: string): SimpleChartConfig | null {
+  if (!code) return null;
+  const firstLine = code.split(/\r?\n/, 1)[0]?.trim() || '';
+  if (!firstLine.startsWith(SIMPLE_CHART_HEADER)) return null;
+  try {
+    const parsed = JSON.parse(firstLine.slice(SIMPLE_CHART_HEADER.length).trim()) as Partial<SimpleChartConfig>;
+    if (!parsed || !parsed.type || !['bar', 'barh', 'line', 'pie'].includes(parsed.type)) return null;
+    return {
+      type: parsed.type,
+      range: typeof parsed.range === 'string' ? parsed.range : 'A1:B6',
+      title: typeof parsed.title === 'string' ? parsed.title : '',
+      xLabel: typeof parsed.xLabel === 'string' ? parsed.xLabel : '',
+      yLabel: typeof parsed.yLabel === 'string' ? parsed.yLabel : '',
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function extractFirstRangeFromCode(code: string): string | null {
   const m = /\br\(\s*['"]([^'"]+)['"]/.exec(code);
   return m ? m[1] : null;

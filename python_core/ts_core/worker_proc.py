@@ -162,6 +162,7 @@ def main() -> None:
     import seaborn as sns
 
     from ts_core.bridge import ReferenceTracker, WorkbookAPI, make_r_func
+    from ts_core.excel_formula import EXCEL_HELPERS, excel_to_python
     from ts_core.plotter import (
         apply_cjk_font,
         exec_jupyter_style,
@@ -205,6 +206,7 @@ def main() -> None:
 
         emitter = _StreamEmitter(task_id)
         tracker = ReferenceTracker()
+        formula_kind = str(task.get("formulaKind", "py_formula"))
         try:
             if cmd == "eval_cell":
                 code = str(task.get("code", ""))
@@ -221,6 +223,11 @@ def main() -> None:
                     "math": math,
                     "r": r_fn,
                 }
+                if formula_kind == "excel_formula":
+                    axes_snap = snapshot.get("axes", [])
+                    sheet_labels = axes_snap[2].get("coords", []) if len(axes_snap) > 2 and isinstance(axes_snap[2], dict) else None
+                    code = excel_to_python(code, sheet_labels=sheet_labels)
+                    env.update(EXCEL_HELPERS)
                 with contextlib.redirect_stdout(emitter):
                     result = exec_jupyter_style(code, env)
                 payload = _serialize_formula_result(result, np, pd)
@@ -305,17 +312,22 @@ def main() -> None:
 
         except BaseException as exc:
             tb = traceback.format_exc()
+            err_msg = str(exc)
+            if formula_kind == "excel_formula":
+                badge = err_msg if err_msg.startswith("#") and len(err_msg) <= 16 else "#FORMULA_ERR"
+            else:
+                badge = "#PY_ERR"
             send({
                 "type": "result",
                 "taskId": task_id,
                 "ok": False,
                 "cachedType": "error",
-                "cachedValue": "#PY_ERR",
+                "cachedValue": badge,
                 "cachedPreview": None,
                 "spillMatrix": None,
                 "refs": tracker.refs,
                 "stdout": "".join(emitter.buffer),
-                "error": tb if tb else str(exc),
+                "error": err_msg if formula_kind == "excel_formula" else (tb if tb else err_msg),
             })
 
 

@@ -27,11 +27,24 @@ export default function App() {
   const appendLog = useWorkbookStore((s) => s.appendLog);
   const evalCells = useWorkbookStore((s) => s.evalCells);
   const ascend = useWorkbookStore((s) => s.ascend);
+  const openSheetImmediate = useWorkbookStore((s) => s.openSheetImmediate);
+  const loaded = useWorkbookStore((s) => s.loaded);
+  const selectedSheetZ = useWorkbookStore((s) => s.selectedSheetZ);
 
+  const workspaceMode = useWorkspaceStore((s) => s.workspaceMode);
   const inspectorModal = useWorkspaceStore((s) => s.inspectorModal);
   const setInspectorModal = useWorkspaceStore((s) => s.setInspectorModal);
   const toastMessage = useWorkspaceStore((s) => s.toastMessage);
   const showToast = useWorkspaceStore((s) => s.showToast);
+
+  const isStandard = workspaceMode === 'standard';
+
+  // Ensure Standard Mode opens directly into Sheet 1 whenever loaded or after file open/new
+  useEffect(() => {
+    if (isStandard && loaded && selectedSheetZ === null) {
+      openSheetImmediate(1);
+    }
+  }, [isStandard, loaded, selectedSheetZ, openSheetImmediate]);
 
   useEffect(() => {
     let unlisten: (() => void) | null = null;
@@ -145,7 +158,10 @@ export default function App() {
           (activeEl as HTMLElement).blur();
           return;
         }
-        ascend();
+        // Standard Mode stays inside the 2D sheet instead of escaping to 3D space
+        if (ws.workspaceMode === 'pro') {
+          ascend();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -154,13 +170,13 @@ export default function App() {
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-[#f4f6f9] dark:bg-[#090d16] transition-colors duration-200">
-      <TensorViewport />
+      {!isStandard && <TensorViewport />}
       <TopToolbar />
-      <LeftSidebar />
-      <ColorbarHUD />
+      {!isStandard && <LeftSidebar />}
+      {!isStandard && <ColorbarHUD />}
       <CanvasGrid2D />
       <ChartPanelManager />
-      <MacroPanel />
+      {!isStandard && <MacroPanel />}
       <SettingsModal />
 
       {toastMessage && (
@@ -214,21 +230,35 @@ export default function App() {
         </div>
       )}
 
-      <footer className="fixed bottom-2.5 left-1/2 -translate-x-1/2 z-10 px-4 py-1.5 rounded-full paper-panel text-[11px] text-slate-600 dark:text-slate-300 flex items-center gap-3 whitespace-nowrap max-w-[95vw] overflow-x-auto">
-        <span><kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-cyan-300 font-mono text-[10px]">{t.hintDrag}</kbd> {t.hintOrbit}</span>
-        <span className="text-slate-300 dark:text-slate-600">|</span>
-        <span><kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-cyan-300 font-mono text-[10px]">{t.hintClick}</kbd> {t.hintDive}</span>
-        <span className="text-slate-300 dark:text-slate-600">|</span>
-        <span><kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-cyan-300 font-mono text-[10px]">Ctrl+S</kbd> {t.hintSave}</span>
-        <span className="text-slate-300 dark:text-slate-600">|</span>
-        <span><kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-cyan-300 font-mono text-[10px]">Ctrl+Z</kbd> {t.hintUndo}</span>
-        <span className="text-slate-300 dark:text-slate-600">|</span>
-        <span><kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-cyan-300 font-mono text-[10px]">F9</kbd> {t.hintRefresh}</span>
-        <span className="text-slate-300 dark:text-slate-600">|</span>
-        <span><kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-cyan-300 font-mono text-[10px]">Shift+F9</kbd> {t.hintRefreshAll}</span>
-        <span className="text-slate-300 dark:text-slate-600">|</span>
-        <span><kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-cyan-300 font-mono text-[10px]">ESC</kbd> {t.hintEsc}</span>
-      </footer>
+      {isStandard ? (
+        <footer className="fixed bottom-2.5 left-1/2 -translate-x-1/2 z-10 px-4 py-1.5 rounded-full paper-panel text-[11px] text-slate-600 dark:text-slate-300 flex items-center gap-3 whitespace-nowrap max-w-[95vw] overflow-x-auto">
+          <span><kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-cyan-300 font-mono text-[10px]">{t.standardHintDoubleClick}</kbd> {t.standardHintEditCell}</span>
+          <span className="text-slate-300 dark:text-slate-600">|</span>
+          <span><kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-cyan-300 font-mono text-[10px]">Ctrl+S</kbd> {t.hintSave}</span>
+          <span className="text-slate-300 dark:text-slate-600">|</span>
+          <span><kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-cyan-300 font-mono text-[10px]">Ctrl+Z</kbd> {t.hintUndo}</span>
+          <span className="text-slate-300 dark:text-slate-600">|</span>
+          <span><kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-cyan-300 font-mono text-[10px]">Ctrl+C / V</kbd> {t.standardHintCopyPaste}</span>
+          <span className="text-slate-300 dark:text-slate-600">|</span>
+          <span className="text-emerald-700 dark:text-emerald-400 font-medium">{t.standardHintAutoCalc}</span>
+        </footer>
+      ) : (
+        <footer className="fixed bottom-2.5 left-1/2 -translate-x-1/2 z-10 px-4 py-1.5 rounded-full paper-panel text-[11px] text-slate-600 dark:text-slate-300 flex items-center gap-3 whitespace-nowrap max-w-[95vw] overflow-x-auto">
+          <span><kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-cyan-300 font-mono text-[10px]">{t.hintDrag}</kbd> {t.hintOrbit}</span>
+          <span className="text-slate-300 dark:text-slate-600">|</span>
+          <span><kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-cyan-300 font-mono text-[10px]">{t.hintClick}</kbd> {t.hintDive}</span>
+          <span className="text-slate-300 dark:text-slate-600">|</span>
+          <span><kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-cyan-300 font-mono text-[10px]">Ctrl+S</kbd> {t.hintSave}</span>
+          <span className="text-slate-300 dark:text-slate-600">|</span>
+          <span><kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-cyan-300 font-mono text-[10px]">Ctrl+Z</kbd> {t.hintUndo}</span>
+          <span className="text-slate-300 dark:text-slate-600">|</span>
+          <span><kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-cyan-300 font-mono text-[10px]">F9</kbd> {t.hintRefresh}</span>
+          <span className="text-slate-300 dark:text-slate-600">|</span>
+          <span><kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-cyan-300 font-mono text-[10px]">Shift+F9</kbd> {t.hintRefreshAll}</span>
+          <span className="text-slate-300 dark:text-slate-600">|</span>
+          <span><kbd className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-cyan-300 font-mono text-[10px]">ESC</kbd> {t.hintEsc}</span>
+        </footer>
+      )}
     </div>
   );
 }

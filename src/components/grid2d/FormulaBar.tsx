@@ -3,7 +3,7 @@ import { AlertTriangle, Crosshair, Play } from 'lucide-react';
 import { useT } from '../../i18n/translations';
 import { useWorkbookStore } from '../../store/useWorkbookStore';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
-import { indexToCol } from '../../types/tensor';
+import { indexToCol, isExcelFormulaRaw, isFormulaKind, isPyFormulaRaw } from '../../types/tensor';
 import {
   applyFormulaCompletion,
   getFormulaCompletions,
@@ -27,6 +27,7 @@ export function FormulaBar({ sheetZ }: FormulaBarProps) {
   const [suggDismissed, setSuggDismissed] = useState(false);
   const [suggUserMoved, setSuggUserMoved] = useState(false);
 
+  const workspaceMode = useWorkspaceStore((s) => s.workspaceMode);
   const locale = useWorkspaceStore((s) => s.locale);
   const anchor = useWorkspaceStore((s) => s.anchor);
   const pickTarget = useWorkspaceStore((s) => s.pickTarget);
@@ -39,6 +40,7 @@ export function FormulaBar({ sheetZ }: FormulaBarProps) {
   const batchWriteCells = useWorkbookStore((s) => s.batchWriteCells);
   const evalCells = useWorkbookStore((s) => s.evalCells);
 
+  const isStandard = workspaceMode === 'standard';
   const activeX = anchor?.x ?? 1;
   const activeY = anchor?.y ?? 1;
   const activeAddr = `${indexToCol(activeX)}${activeY}`;
@@ -47,33 +49,61 @@ export function FormulaBar({ sheetZ }: FormulaBarProps) {
 
   useEffect(() => {
     setShowErrorPop(false);
-    if (!activeCell || (activeCell.raw === null && activeCell.kind !== 'py_formula')) {
+    if (!activeCell || (activeCell.raw === null && !isFormulaKind(activeCell.kind))) {
       setDraft('');
       setIsPyMode(false);
       setSpill(false);
       return;
     }
     if (activeCell.kind === 'py_formula') {
-      setIsPyMode(true);
+      setIsPyMode(!isStandard);
       setSpill(Boolean(activeCell.spill));
+      setDraft(String(activeCell.raw ?? ''));
+    } else if (activeCell.kind === 'excel_formula') {
+      setIsPyMode(false);
+      setSpill(false);
       setDraft(String(activeCell.raw ?? ''));
     } else {
       setIsPyMode(false);
       setSpill(false);
       setDraft(activeCell.raw === null || activeCell.raw === undefined ? '' : String(activeCell.raw));
     }
-  }, [activeX, activeY, sheetZ, activeCell?.raw, activeCell?.kind, activeCell?.spill]);
+  }, [activeX, activeY, sheetZ, activeCell?.raw, activeCell?.kind, activeCell?.spill, isStandard]);
 
   useEffect(() => {
     if (document.activeElement === inputRef.current || pickTarget?.kind === 'formula') {
-      if (isPyMode || draft.trim().toLowerCase().startsWith('=py')) {
+      if (isPyMode || isPyFormulaRaw(draft) || isExcelFormulaRaw(draft)) {
         setActiveHighlightCode(draft);
+      } else {
+        setActiveHighlightCode('');
       }
     }
   }, [draft, isPyMode, pickTarget, setActiveHighlightCode]);
 
   const insertRangeAtCursor = (rangeStr: string) => {
     const inp = inputRef.current;
+    const useExcelStyle = isStandard || (!isPyMode && isExcelFormulaRaw(draft));
+
+    if (useExcelStyle) {
+      const start = inp?.selectionStart ?? draft.length;
+      const end = inp?.selectionEnd ?? start;
+      const before = draft.slice(0, start);
+      const after = draft.slice(end);
+      const needsEq = !draft.trimStart().startsWith('=');
+      const prefix = needsEq ? '=' : '';
+      const nextDraft = prefix + before + rangeStr + after;
+      const nextCaret = prefix.length + start + rangeStr.length;
+      setDraft(nextDraft);
+      setActiveHighlightCode(nextDraft);
+      window.requestAnimationFrame(() => {
+        if (inp) {
+          inp.focus();
+          inp.setSelectionRange(nextCaret, nextCaret);
+        }
+      });
+      return;
+    }
+
     const token = `r("${rangeStr}")`;
     if (!inp) {
       setDraft((d) => d + token);
@@ -111,20 +141,42 @@ export function FormulaBar({ sheetZ }: FormulaBarProps) {
 
   const commitCell = async (runEval: boolean) => {
     const trimmed = draft.trim();
-    const treatAsPy = isPyMode || trimmed.toLowerCase().startsWith('=py ');
+    const treatAsPy = !isStandard && (isPyMode || isPyFormulaRaw(trimmed));
+    const treatAsExcel = !treatAsPy && isExcelFormulaRaw(trimmed);
+    const kind =
+      trimmed === ''
+        ? undefined
+        : treatAsPy
+          ? 'py_formula'
+          : treatAsExcel
+            ? 'excel_formula'
+            : 'value';
+
     try {
-      await batchWriteCells([
+      const dirty = await batchWriteCells([
         {
           pos: activePos,
           raw: trimmed === '' ? null : draft,
-          kind: trimmed === '' ? undefined : treatAsPy ? 'py_formula' : 'value',
+          kind,
           spill: treatAsPy ? spill : false,
         },
       ]);
-      if (runEval && treatAsPy && trimmed !== '') {
+
+      if (isStandard) {
+        if (treatAsExcel || dirty.dirtyCells.length > 0 || dirty.dirtyCharts.length > 0) {
+          const res = await evalCells({
+            scope: 'sheet',
+            force: false,
+            includeCharts: dirty.dirtyCharts.length > 0,
+          });
+          if (Object.keys(res.errors).length > 0 && treatAsExcel) {
+            showToast('#FORMULA_ERR');
+          }
+        }
+      } else if ((runEval || treatAsExcel) && (treatAsPy || treatAsExcel) && trimmed !== '') {
         const res = await evalCells({ scope: 'single', positions: [activePos] });
         if (Object.keys(res.errors).length > 0) {
-          showToast('#PY_ERR');
+          showToast(treatAsExcel ? '#FORMULA_ERR' : '#PY_ERR');
         } else if (res.conflicts > 0) {
           showToast(`Spill conflict: ${res.conflicts} cell(s) preserved`);
         } else {
@@ -139,11 +191,12 @@ export function FormulaBar({ sheetZ }: FormulaBarProps) {
 
   const isPickingFormula = pickTarget?.kind === 'formula';
   const isZh = locale === 'zh-TW';
+  const isFormulaHighlight = isPyMode || isExcelFormulaRaw(draft);
 
   const completion = useMemo(() => {
     if (!isInputFocused || suggDismissed) return null;
-    return getFormulaCompletions(draft, caretPos, isPyMode);
-  }, [isInputFocused, suggDismissed, draft, caretPos, isPyMode]);
+    return getFormulaCompletions(draft, caretPos, isPyMode, workspaceMode);
+  }, [isInputFocused, suggDismissed, draft, caretPos, isPyMode, workspaceMode]);
 
   useEffect(() => {
     setSuggIdx(0);
@@ -153,7 +206,7 @@ export function FormulaBar({ sheetZ }: FormulaBarProps) {
   const acceptSuggestion = (item: FormulaSuggestion) => {
     if (!completion) return;
     const { nextDraft, nextCaret } = applyFormulaCompletion(draft, completion, item);
-    setIsPyMode(true);
+    if (!isStandard) setIsPyMode(true);
     setDraft(nextDraft);
     setCaretPos(nextCaret);
     setActiveHighlightCode(nextDraft);
@@ -165,7 +218,11 @@ export function FormulaBar({ sheetZ }: FormulaBarProps) {
         inp.focus();
         inp.setSelectionRange(nextCaret, nextCaret);
       }
-      if (/\br\(\s*['"]?[^'")\s]*$/.test(nextDraft.slice(0, nextCaret))) {
+      if (isStandard) {
+        if (/[A-Za-z]\(\s*$/.test(nextDraft.slice(0, nextCaret))) {
+          setPickTarget({ kind: 'formula' }, insertRangeAtCursor);
+        }
+      } else if (/\br\(\s*['"]?[^'")\s]*$/.test(nextDraft.slice(0, nextCaret))) {
         setPickTarget({ kind: 'formula' }, insertRangeAtCursor);
       }
     });
@@ -177,34 +234,46 @@ export function FormulaBar({ sheetZ }: FormulaBarProps) {
         <span className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[11px] font-bold text-slate-700 dark:text-cyan-300 shrink-0 min-w-[42px] text-center">
           {activeAddr}
         </span>
-        <button
-          type="button"
-          onClick={() => setIsPyMode((v) => !v)}
-          className={`px-1.5 py-0.5 rounded font-mono text-[10px] font-bold border transition shrink-0 ${
-            isPyMode
-              ? 'bg-blue-600 dark:bg-cyan-600 text-white border-blue-600 dark:border-cyan-400'
-              : 'bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:text-blue-700 dark:hover:text-cyan-300'
-          }`}
-        >
-          {isPyMode ? '=py' : 'fx'}
-        </button>
+        {isStandard ? (
+          <span className="px-1.5 py-0.5 rounded font-serif italic text-[11px] font-bold text-slate-500 dark:text-slate-300 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0 select-none">
+            fx
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setIsPyMode((v) => !v)}
+            className={`px-1.5 py-0.5 rounded font-mono text-[10px] font-bold border transition shrink-0 ${
+              isPyMode
+                ? 'bg-blue-600 dark:bg-cyan-600 text-white border-blue-600 dark:border-cyan-400'
+                : 'bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:text-blue-700 dark:hover:text-cyan-300'
+            }`}
+          >
+            {isPyMode ? '=py' : 'fx'}
+          </button>
+        )}
         <input
           ref={inputRef}
           type="text"
           value={draft}
-          placeholder={isPyMode ? t.formulaPlaceholder : t.valuePlaceholder}
+          placeholder={
+            isStandard
+              ? t.standardValuePlaceholder
+              : isPyMode
+                ? t.formulaPlaceholder
+                : t.valuePlaceholder
+          }
           onChange={(e) => {
             const val = e.target.value;
             const pos = e.target.selectionStart ?? val.length;
             setDraft(val);
             setCaretPos(pos);
             setSuggDismissed(false);
-            if (val.trim().toLowerCase().startsWith('=py ')) setIsPyMode(true);
+            if (!isStandard && isPyFormulaRaw(val)) setIsPyMode(true);
           }}
           onFocus={(e) => {
             setIsInputFocused(true);
             setCaretPos(e.currentTarget.selectionStart ?? draft.length);
-            if (isPyMode || draft.trim().toLowerCase().startsWith('=py')) {
+            if (isPyMode || isPyFormulaRaw(draft) || isExcelFormulaRaw(draft)) {
               setActiveHighlightCode(draft);
             }
           }}
@@ -218,7 +287,7 @@ export function FormulaBar({ sheetZ }: FormulaBarProps) {
           onKeyUp={(e) => {
             const pos = e.currentTarget.selectionStart ?? draft.length;
             setCaretPos(pos);
-            if (isPyMode) {
+            if (!isStandard && isPyMode) {
               if (/\br\(\s*['"]?[^'")\s]*$/.test(draft.slice(0, pos))) {
                 setPickTarget({ kind: 'formula' }, insertRangeAtCursor);
               }
@@ -257,13 +326,13 @@ export function FormulaBar({ sheetZ }: FormulaBarProps) {
             }
             if (e.key === 'Enter') {
               e.preventDefault();
-              void commitCell(e.ctrlKey || e.metaKey || isPyMode);
+              void commitCell(isStandard || e.ctrlKey || e.metaKey || isPyMode || isExcelFormulaRaw(draft));
             } else if (e.key === 'Escape' && isPickingFormula) {
               setPickTarget(null);
             }
           }}
           className={`flex-1 min-w-0 px-2 py-1 rounded-lg border font-mono text-xs focus:outline-none transition ${
-            isPyMode
+            isFormulaHighlight
               ? 'bg-blue-50/50 dark:bg-cyan-950/40 border-blue-300 dark:border-cyan-500/50 text-blue-950 dark:text-cyan-100 focus:border-blue-600 dark:focus:border-cyan-400'
               : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:border-blue-500 dark:focus:border-cyan-400'
           }`}
@@ -273,10 +342,10 @@ export function FormulaBar({ sheetZ }: FormulaBarProps) {
           onClick={() => {
             if (isPickingFormula) setPickTarget(null);
             else {
-              setIsPyMode(true);
+              if (!isStandard && !isExcelFormulaRaw(draft)) setIsPyMode(true);
               setPickTarget({ kind: 'formula' }, insertRangeAtCursor);
               setActiveHighlightCode(draft);
-              showToast(t.pickHintFormula);
+              showToast(isStandard ? t.pickHintFormulaStandard : t.pickHintFormula);
             }
           }}
           className={`p-1.5 rounded-lg border transition shrink-0 ${
@@ -284,7 +353,7 @@ export function FormulaBar({ sheetZ }: FormulaBarProps) {
               ? 'bg-amber-500 text-white border-amber-500'
               : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:text-blue-600 dark:hover:text-cyan-300 hover:border-blue-300 dark:hover:border-cyan-500/40'
           }`}
-          title={t.pickRangeTooltip}
+          title={isStandard ? t.pickHintFormulaStandard : t.pickRangeTooltip}
         >
           <Crosshair className="w-3.5 h-3.5" />
         </button>
@@ -298,45 +367,49 @@ export function FormulaBar({ sheetZ }: FormulaBarProps) {
         </button>
       </div>
 
-      <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
-        <div className="flex items-center gap-3">
-          <label className={`inline-flex items-center gap-1 cursor-pointer ${isPyMode ? 'text-slate-700 dark:text-slate-200' : 'opacity-40 pointer-events-none'}`}>
-            <input
-              type="checkbox"
-              checked={spill}
-              onChange={(e) => {
-                setSpill(e.target.checked);
-                if (activeCell?.kind === 'py_formula') {
-                  void batchWriteCells([{ pos: activePos, raw: activeCell.raw, kind: 'py_formula', spill: e.target.checked }]);
-                }
-              }}
-              className="rounded border-slate-300 text-blue-600"
-            />
-            <span>{t.spillLabel}</span>
-          </label>
-          {activeCell?.kind === 'py_formula' && activeCell.dirty && (
-            <span className="px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 font-medium border border-orange-200">
-              {t.staleHint}
-            </span>
-          )}
-          {isPickingFormula && (
-            <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-medium border border-amber-300">
-              {t.pickingLabel}
-            </span>
+      {(!isStandard || isPickingFormula || activeCell?.lastError) && (
+        <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-3">
+            {!isStandard && (
+              <label className={`inline-flex items-center gap-1 cursor-pointer ${isPyMode ? 'text-slate-700 dark:text-slate-200' : 'opacity-40 pointer-events-none'}`}>
+                <input
+                  type="checkbox"
+                  checked={spill}
+                  onChange={(e) => {
+                    setSpill(e.target.checked);
+                    if (activeCell?.kind === 'py_formula') {
+                      void batchWriteCells([{ pos: activePos, raw: activeCell.raw, kind: 'py_formula', spill: e.target.checked }]);
+                    }
+                  }}
+                  className="rounded border-slate-300 text-blue-600"
+                />
+                <span>{t.spillLabel}</span>
+              </label>
+            )}
+            {!isStandard && isFormulaKind(activeCell?.kind) && activeCell?.dirty && (
+              <span className="px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 font-medium border border-orange-200">
+                {t.staleHint}
+              </span>
+            )}
+            {isPickingFormula && (
+              <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-medium border border-amber-300">
+                {t.pickingLabel}
+              </span>
+            )}
+          </div>
+
+          {activeCell?.lastError && (
+            <button
+              type="button"
+              onClick={() => setShowErrorPop((v) => !v)}
+              className="flex items-center gap-1 text-red-600 hover:underline font-mono font-semibold"
+            >
+              <AlertTriangle className="w-3 h-3" />
+              <span>{isStandard ? String(activeCell.cachedValue || '#FORMULA_ERR') : t.viewTraceback}</span>
+            </button>
           )}
         </div>
-
-        {activeCell?.lastError && (
-          <button
-            type="button"
-            onClick={() => setShowErrorPop((v) => !v)}
-            className="flex items-center gap-1 text-red-600 hover:underline font-mono font-semibold"
-          >
-            <AlertTriangle className="w-3 h-3" />
-            <span>{t.viewTraceback}</span>
-          </button>
-        )}
-      </div>
+      )}
 
       {completion && completion.items.length > 0 && (
         <div className="absolute left-14 right-20 max-w-lg top-10 z-50 paper-panel rounded-xl border border-blue-300 dark:border-cyan-500/50 shadow-2xl overflow-hidden text-xs">

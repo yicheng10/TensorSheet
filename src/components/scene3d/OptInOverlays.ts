@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { AxisDef, CellData } from '../../types/tensor';
-import { cellHasData } from '../../types/tensor';
+import { cellHasData, isFormulaKind } from '../../types/tensor';
 import { SHEET_H, SHEET_SPACING_Z, SHEET_W } from './ActiveDrawerLayer';
 import { clearGroup, createCrispLabel, valueToRGB, type ColormapName } from './helpers';
 
@@ -20,6 +20,8 @@ export interface VoxelOptions {
   axes?: AxisDef[];
   anisotropy?: number;
   fontFamily?: string;
+  hasActiveSearch?: boolean;
+  isCellMatched?: (x: number, y: number, z: number) => boolean;
 }
 
 function formatVoxelAxisLabel(dimIdx: number, axes?: AxisDef[]): string {
@@ -141,16 +143,17 @@ export function rebuildVoxelGroup(voxelGroup: THREE.Group, opts: VoxelOptions) {
   }
   voxelGroup.add(axesGroup);
 
-  const items: Array<{ x: number; y: number; z: number; val: number | null; inRange: boolean }> = [];
+  const items: Array<{ x: number; y: number; z: number; val: number | null; inRange: boolean; matched: boolean }> = [];
   for (let z = 1; z <= gz; z++) {
     for (let y = 1; y <= gy; y++) {
       for (let x = 1; x <= gx; x++) {
         const cell = opts.getCellAt(x, y, z);
         if (!cellHasData(cell) || !cell) continue;
-        const rawVal = cell.kind === 'py_formula' ? cell.cachedValue : (cell.cachedValue ?? cell.raw);
+        const rawVal = isFormulaKind(cell.kind) ? cell.cachedValue : (cell.cachedValue ?? cell.raw);
         const isNum = typeof rawVal === 'number' && Number.isFinite(rawVal);
         const inRange = !isNum || !opts.heatmapEnabled || (rawVal >= opts.filterMin && rawVal <= opts.filterMax);
-        items.push({ x, y, z, val: isNum ? rawVal : null, inRange });
+        const matched = Boolean(opts.hasActiveSearch && opts.isCellMatched && opts.isCellMatched(x, y, z));
+        items.push({ x, y, z, val: isNum ? rawVal : null, inRange, matched });
       }
     }
   }
@@ -168,13 +171,23 @@ export function rebuildVoxelGroup(voxelGroup: THREE.Group, opts: VoxelOptions) {
 
   items.forEach((item, idx) => {
     dummy.position.copy(getVoxelLocalPos(item.x, item.y, item.z, gx, gy, gz));
-    const s = item.inRange ? 1.0 : 0.24;
+    const s = opts.hasActiveSearch
+      ? item.matched
+        ? 1.12
+        : 0.22
+      : item.inRange
+        ? 1.0
+        : 0.24;
     dummy.scale.set(s, s, s);
     dummy.updateMatrix();
     instanced.setMatrixAt(idx, dummy.matrix);
 
     let col: THREE.Color;
-    if (!item.inRange) {
+    if (opts.hasActiveSearch) {
+      col = item.matched
+        ? new THREE.Color(0xfbbf24)
+        : new THREE.Color(opts.isDark ? 0x1e293b : 0xcbd5e1);
+    } else if (!item.inRange) {
       col = new THREE.Color(opts.isDark ? 0x1e293b : 0xcbd5e1);
     } else if (opts.heatmapEnabled && item.val !== null) {
       const rgb = valueToRGB(item.val, opts.colormap, opts.dataMin, opts.dataMax);
@@ -220,7 +233,7 @@ export function computeTrilinearProbe(
         const wx = dx === 0 ? 1 - tx : tx;
         const cell = getCellAt(ix, iy, iz);
         const v = cellHasData(cell) && cell
-          ? cell.kind === 'py_formula'
+          ? isFormulaKind(cell.kind)
             ? cell.cachedValue
             : (cell.cachedValue ?? cell.raw)
           : undefined;
